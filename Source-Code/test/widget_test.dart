@@ -157,4 +157,30 @@ void main() {
 
     expect(find.text('Portable microphones'), findsOneWidget);
   });
+
+  testWidgets('Journal screen shows entries and adds a decision',
+      (tester) async {
+    await tester.pumpWidget(const CoordinaApp());
+    await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Festival journal'), findsOneWidget);
+    expect(find.text('Approved pedestrian-only hours'), findsOneWidget);
+
+    await tester.tap(find.text('New entry'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Entry title'),
+      'Extended stage lighting test',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Details'),
+      'All bandstand lights tested cleanly for 2 hours.',
+    );
+    await tester.tap(find.text('Save entry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Extended stage lighting test'), findsOneWidget);
+  });
 }

@@ -74,6 +74,36 @@ abstract final class FestivalSeedData {
         ),
       ];
 
+  static List<JournalEntry> journalEntries() => const [
+        JournalEntry(
+          id: 'jrn-1',
+          title: 'Approved pedestrian-only hours',
+          content:
+              'Committee agreed to close Maple Street between 2nd and 4th Ave from 4:00 PM to 10:30 PM on Saturday for safety.',
+          author: 'Meera Nair',
+          dateLabel: 'Dec 29 • 7:30 PM',
+          type: JournalEntryType.decision,
+        ),
+        JournalEntry(
+          id: 'jrn-2',
+          title: 'Decor team completed festoon test',
+          content:
+              'All 12 LED string lights passed dry-run inspection along the main square arch.',
+          author: 'Vikram S.',
+          dateLabel: 'Dec 30 • 11:15 AM',
+          type: JournalEntryType.progress,
+        ),
+        JournalEntry(
+          id: 'jrn-3',
+          title: 'Allergy signage reminder for food stalls',
+          content:
+              'Ask each home-chef stall to display nut, dairy, and gluten tags beside their menu cards.',
+          author: 'Arjun Rao',
+          dateLabel: 'Dec 31 • 9:00 AM',
+          type: JournalEntryType.note,
+        ),
+      ];
+
   static List<FestivalEvent> events() => const [
         FestivalEvent(
           id: 'evt-1',

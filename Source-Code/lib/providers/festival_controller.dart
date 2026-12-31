@@ -7,6 +7,7 @@ class FestivalController extends ChangeNotifier {
   FestivalController(this._storage) {
     _plans = _storage.loadPlans();
     _needs = _storage.loadNeeds();
+    _journalEntries = _storage.loadJournalEntries();
     _events = _storage.loadEvents();
     _tasks = _storage.loadTasks();
     _volunteers = _storage.loadVolunteers();
@@ -19,6 +20,7 @@ class FestivalController extends ChangeNotifier {
 
   late List<FestivalPlan> _plans;
   late List<FestivalNeed> _needs;
+  late List<JournalEntry> _journalEntries;
   late List<FestivalEvent> _events;
   late List<FestivalTask> _tasks;
   late List<VolunteerMember> _volunteers;
@@ -41,6 +43,7 @@ class FestivalController extends ChangeNotifier {
 
   List<FestivalPlan> get plans => List.unmodifiable(_plans);
   List<FestivalNeed> get needs => List.unmodifiable(_needs);
+  List<JournalEntry> get journalEntries => List.unmodifiable(_journalEntries);
   List<FestivalEvent> get events => List.unmodifiable(_events);
   List<FestivalTask> get tasks => List.unmodifiable(_tasks);
   List<VolunteerMember> get volunteers => List.unmodifiable(_volunteers);
@@ -200,6 +203,34 @@ class FestivalController extends ChangeNotifier {
   void deleteNeed(String needId) {
     _needs = _needs.where((n) => n.id != needId).toList();
     _storage.saveNeeds(_needs);
+    notifyListeners();
+  }
+
+  void addJournalEntry({
+    required String title,
+    required String content,
+    required String author,
+    JournalEntryType type = JournalEntryType.note,
+  }) {
+    _journalEntries = [
+      JournalEntry(
+        id: _nextId('jrn'),
+        title: title.trim(),
+        content: content.trim(),
+        author: author.trim(),
+        dateLabel: 'Just now',
+        type: type,
+      ),
+      ..._journalEntries,
+    ];
+    _storage.saveJournalEntries(_journalEntries);
+    notifyListeners();
+  }
+
+  void deleteJournalEntry(String entryId) {
+    _journalEntries =
+        _journalEntries.where((entry) => entry.id != entryId).toList();
+    _storage.saveJournalEntries(_journalEntries);
     notifyListeners();
   }
 

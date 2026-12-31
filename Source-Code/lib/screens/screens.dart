@@ -2,6 +2,7 @@ export 'add_festival_form_screen.dart';
 export 'announcements_screen.dart';
 export 'festival_plans_screen.dart';
 export 'home_overview_screen.dart';
+export 'journal_screen.dart';
 export 'login_screen.dart';
 export 'needs_management_screen.dart';
 export 'readiness_dashboard_screen.dart';
