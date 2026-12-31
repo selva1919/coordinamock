@@ -7,5 +7,10 @@ import 'services/festival_storage_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  runApp(CoordinaApp(storage: FestivalStorageService(prefs)));
+  runApp(
+    CoordinaApp(
+      storage: FestivalStorageService(prefs),
+      showSplash: true,
+    ),
+  );
 }

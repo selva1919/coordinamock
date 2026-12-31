@@ -1,18 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'providers/festival_controller.dart';
-import 'screens/announcements_screen.dart';
-import 'screens/home_overview_screen.dart';
-import 'screens/schedule_screen.dart';
-import 'screens/tasks_screen.dart';
-import 'screens/volunteers_screen.dart';
+import 'screens/screens.dart';
 import 'services/festival_storage_service.dart';
 import 'theme/app_theme.dart';
 
 class CoordinaApp extends StatefulWidget {
-  const CoordinaApp({super.key, this.storage});
+  const CoordinaApp({
+    super.key,
+    this.storage,
+    this.showSplash = false,
+  });
 
   final FestivalStorageService? storage;
+  final bool showSplash;
 
   @override
   State<CoordinaApp> createState() => _CoordinaAppState();
@@ -20,11 +21,13 @@ class CoordinaApp extends StatefulWidget {
 
 class _CoordinaAppState extends State<CoordinaApp> {
   late final FestivalController _controller;
+  late bool _showingSplash;
   int _selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    _showingSplash = widget.showSplash;
     _controller = FestivalController(
       widget.storage ?? FestivalStorageService(null),
     );
@@ -52,46 +55,59 @@ class _CoordinaAppState extends State<CoordinaApp> {
           AnnouncementsScreen(controller: _controller),
         ];
 
+        final shell = Scaffold(
+          body: IndexedStack(index: _selectedIndex, children: pages),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) =>
+                setState(() => _selectedIndex = index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.event_outlined),
+                selectedIcon: Icon(Icons.event),
+                label: 'Schedule',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.checklist_outlined),
+                selectedIcon: Icon(Icons.checklist),
+                label: 'Tasks',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.groups_outlined),
+                selectedIcon: Icon(Icons.groups),
+                label: 'Team',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.campaign_outlined),
+                selectedIcon: Icon(Icons.campaign),
+                label: 'Updates',
+              ),
+            ],
+          ),
+        );
+
         return MaterialApp(
           title: 'Coordina',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _controller.themeMode,
-          home: Scaffold(
-            body: IndexedStack(index: _selectedIndex, children: pages),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) =>
-                  setState(() => _selectedIndex = index),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.event_outlined),
-                  selectedIcon: Icon(Icons.event),
-                  label: 'Schedule',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.checklist_outlined),
-                  selectedIcon: Icon(Icons.checklist),
-                  label: 'Tasks',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.groups_outlined),
-                  selectedIcon: Icon(Icons.groups),
-                  label: 'Team',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.campaign_outlined),
-                  selectedIcon: Icon(Icons.campaign),
-                  label: 'Updates',
-                ),
-              ],
-            ),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 450),
+            child: _showingSplash
+                ? SplashScreen(
+                    key: const ValueKey('splash'),
+                    onFinished: () => setState(() => _showingSplash = false),
+                  )
+                : KeyedSubtree(
+                    key: const ValueKey('shell'),
+                    child: shell,
+                  ),
           ),
         );
       },

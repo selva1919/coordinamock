@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/widgets/coordina_logo.dart';
 
 void main() {
   testWidgets('Coordina app renders 5 navigation tabs', (tester) async {
@@ -26,5 +27,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Coordination tasks'), findsOneWidget);
     expect(find.text('Readiness progress'), findsOneWidget);
+  });
+
+  testWidgets('Splash screen shows logo and transitions on tap',
+      (tester) async {
+    await tester.pumpWidget(const CoordinaApp(showSplash: true));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(CoordinaLogo), findsOneWidget);
+    expect(find.text('Coordina'), findsOneWidget);
+    expect(find.text('Together, every festival shines'), findsOneWidget);
+
+    await tester.tap(find.text('Coordina'));
+    await tester.pumpAndSettle();
+    expect(find.text('Schedule'), findsOneWidget);
   });
 }
