@@ -1,6 +1,25 @@
 # Coordina — Neighbourhood Festival Coordinator
 
-An offline-first Flutter Android mobile application for coordinating neighbourhood festivals.
+- **App Number:** `281`
+- **App Name:** `Coordina`
+
+## App Description
+
+**Coordina** is an offline-first Flutter Android mobile application for coordinating neighbourhood festivals. It lets committees manage multiple festival plans, schedules, tasks, volunteers, requirements/costs, journal decisions, announcements, global search, and side-by-side plan comparisons—all persisted locally via `SharedPreferences`.
+
+## End Users
+
+- **Festival Organisers & Committees:** Plan events, budgets, dates, and track overall readiness.
+- **Volunteer Leads:** Manage team roles, shifts, zones, and live check-ins.
+- **Logistics Coordinators:** Track requirements, quantities, costs, and fulfillment status.
+- **Neighbourhood Residents & Treasurers:** Browse event venues/maps, RSVP, read pinned notices, and compare festival plans.
+
+## Technical Flows
+
+1. **Launch & Auth:** `main.dart` loads `SharedPreferences` → `SplashScreen` → `LoginScreen` (`@gmail.com` + password validation) → 5-tab `NavigationBar` shell.
+2. **State & Storage:** Screens read/write through `FestivalController` (`ChangeNotifier`), which notifies listeners and persists JSON records to `SharedPreferences` with safe fallback to `FestivalSeedData`.
+3. **CRUD & Safety:** Forms validate via `AppFeedback`; deletes ask via `showDeleteConfirmDialog` and show `showUndoDeleteSnackBar` to restore removed records.
+4. **Search, Filter & Compare:** Live search across plans, people, needs, and journal entries; filter chips and sort menus on all management screens; side-by-side `FestivalComparisonScreen` highlighting deltas and leaders.
 
 ## Architecture
 

@@ -1,16 +1,54 @@
 # Coordina — Neighbourhood Festival Coordinator
 
-> **Platform:** Android & Web (Flutter)  
+> **App Number:** `281`  
 > **App Name:** `Coordina`  
+> **Platform:** Android & Web (Flutter)  
 > **Status:** Complete Prototype (Offline-first)
 
 ---
 
-## Project Overview
+## App Description
 
 **Coordina** is a modern, offline-first Flutter mobile application designed for neighbourhood committees, volunteer leads, and local organisers to plan and coordinate community festivals from a single workspace.
 
 Everything works locally on the device using `SharedPreferences`, so schedules, festival plans, budgets, requirements, volunteer rosters, decisions, and announcements remain available even without an internet connection.
+
+---
+
+## End Users
+
+- **Neighbourhood Festival Organisers / Committees:** Create and manage multiple festival plans, budgets, schedules, and readiness metrics.
+- **Volunteer Team Leads:** Track volunteer assignments, shifts, zones, contact details, and live check-in status.
+- **Logistics & Supplies Coordinators:** Record festival requirements, quantities, unit/total costs, and fulfillment status (`Needed → Ordered → Ready`).
+- **Local Residents & Participants:** View event timings, venues with Google Maps navigation links, RSVP counts, and pinned neighbourhood notices.
+- **Decision Makers & Treasurers:** Log festival decisions/progress in the journal and compare two festival plans side by side across budgets, guest counts, needs cost, and readiness.
+
+---
+
+## Technical Flows
+
+```mermaid
+flowchart TD
+    A["Splash Screen (CoordinaLogo)"] --> B["Gmail Login Screen"]
+    B -->|"Validated @gmail.com + password"| C["Home Overview Shell (5 Tabs)"]
+    C --> D["Readiness Dashboard"]
+    C --> E["Festival Plans (CRUD + Set Active)"]
+    E --> F["Add / Edit Festival Form"]
+    E --> G["Festival Comparison (Plan A vs Plan B)"]
+    C --> H["Needs Management (Status & Cost Tracking)"]
+    C --> I["Festival Journal (Decisions / Notes / Progress)"]
+    C --> J["Global Search (Plans, People, Needs, Journal)"]
+    C --> K["Bottom Tabs: Schedule • Tasks • Team • Updates"]
+    K --> L["SharedPreferences Local Storage"]
+    E --> L
+    H --> L
+    I --> L
+```
+
+1. **Startup & Authentication Flow:** `main.dart` initializes `SharedPreferences` and loads `FestivalStorageService` → `CoordinaApp` shows `SplashScreen` → transitions to `LoginScreen` → validates Gmail format and password → persists email locally → opens the 5-tab `NavigationBar` shell.
+2. **State & Persistence Flow:** All UI screens interact with `FestivalController` (`ChangeNotifier`) → mutations immediately update in-memory state, notify `ListenableBuilder` listeners, and serialize JSON lists to `SharedPreferences` (with safe fallback to `FestivalSeedData` if storage is empty or corrupted).
+3. **CRUD, Confirmation & Undo Flow:** Create/Edit forms validate input via `AppFeedback` → Delete actions trigger `showDeleteConfirmDialog` → confirmed deletion removes the item and displays `showUndoDeleteSnackBar` → tapping **Undo** restores the record and re-saves it locally.
+4. **Search, Filter & Comparison Flow:** Global Search filters across plans, volunteers, needs, and journal entries with direct navigation. Management screens apply live filter chips and sort comparators. `FestivalComparisonScreen` parses budgets, compares guest counts, estimates needs cost, computes readiness scores, and highlights deltas and leaders.
 
 ---
 
