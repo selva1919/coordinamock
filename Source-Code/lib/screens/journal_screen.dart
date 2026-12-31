@@ -16,6 +16,7 @@ class JournalScreen extends StatefulWidget {
 class _JournalScreenState extends State<JournalScreen> {
   JournalEntryType? _typeFilter;
   String _query = '';
+  String _sortBy = 'Default';
 
   Color _typeColor(BuildContext context, JournalEntryType type) {
     final colors = Theme.of(context).colorScheme;
@@ -158,7 +159,22 @@ class _JournalScreenState extends State<JournalScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Festival journal')),
+      appBar: AppBar(
+        title: const Text('Festival journal'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Sort journal',
+            icon: const Icon(Icons.sort),
+            initialValue: _sortBy,
+            onSelected: (value) => setState(() => _sortBy = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'Default', child: Text('Default order')),
+              PopupMenuItem(value: 'Title', child: Text('Title (A–Z)')),
+              PopupMenuItem(value: 'Author', child: Text('Author (A–Z)')),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-journal',
         onPressed: _openEntrySheet,
@@ -177,6 +193,11 @@ class _JournalScreenState extends State<JournalScreen> {
                 entry.content.toLowerCase().contains(q);
             return matchesType && matchesQuery;
           }).toList();
+          if (_sortBy == 'Title') {
+            entries.sort((a, b) => a.title.compareTo(b.title));
+          } else if (_sortBy == 'Author') {
+            entries.sort((a, b) => a.author.compareTo(b.author));
+          }
 
           return Column(
             children: [

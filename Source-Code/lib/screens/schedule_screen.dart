@@ -15,6 +15,7 @@ class ScheduleScreen extends StatefulWidget {
 class _ScheduleScreenState extends State<ScheduleScreen> {
   static const _categories = ['All', 'Cultural', 'Food', 'Music', 'Workshop'];
   String _selectedCategory = 'All';
+  String _sortBy = 'Default';
 
   void _openAddEventSheet() {
     final titleCtrl = TextEditingController();
@@ -149,9 +150,29 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final filtered = widget.controller.events.where((event) {
       return _selectedCategory == 'All' || event.category == _selectedCategory;
     }).toList();
+    if (_sortBy == 'Title') {
+      filtered.sort((a, b) => a.title.compareTo(b.title));
+    } else if (_sortBy == 'RSVPs') {
+      filtered.sort((a, b) => b.rsvpCount.compareTo(a.rsvpCount));
+    }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Festival schedule')),
+      appBar: AppBar(
+        title: const Text('Festival schedule'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Sort events',
+            icon: const Icon(Icons.sort),
+            initialValue: _sortBy,
+            onSelected: (value) => setState(() => _sortBy = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'Default', child: Text('Default order')),
+              PopupMenuItem(value: 'Title', child: Text('Title (A–Z)')),
+              PopupMenuItem(value: 'RSVPs', child: Text('RSVPs (High–Low)')),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-schedule',
         onPressed: _openAddEventSheet,

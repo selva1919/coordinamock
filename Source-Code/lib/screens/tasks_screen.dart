@@ -15,6 +15,7 @@ class TasksScreen extends StatefulWidget {
 
 class _TasksScreenState extends State<TasksScreen> {
   String _filter = 'All';
+  String _sortBy = 'Default';
 
   void _openAddTaskSheet() {
     final titleCtrl = TextEditingController();
@@ -141,9 +142,32 @@ class _TasksScreenState extends State<TasksScreen> {
       if (_filter == 'Done') return task.isCompleted;
       return true;
     }).toList();
+    if (_sortBy == 'Priority') {
+      tasks.sort((a, b) => a.priority.index.compareTo(b.priority.index));
+    } else if (_sortBy == 'Title') {
+      tasks.sort((a, b) => a.title.compareTo(b.title));
+    }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Coordination tasks')),
+      appBar: AppBar(
+        title: const Text('Coordination tasks'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Sort tasks',
+            icon: const Icon(Icons.sort),
+            initialValue: _sortBy,
+            onSelected: (value) => setState(() => _sortBy = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'Default', child: Text('Default order')),
+              PopupMenuItem(
+                value: 'Priority',
+                child: Text('Priority (High–Low)'),
+              ),
+              PopupMenuItem(value: 'Title', child: Text('Title (A–Z)')),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-tasks',
         onPressed: _openAddTaskSheet,

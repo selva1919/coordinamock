@@ -15,6 +15,8 @@ class VolunteersScreen extends StatefulWidget {
 
 class _VolunteersScreenState extends State<VolunteersScreen> {
   String _query = '';
+  String _checkInFilter = 'All';
+  String _sortBy = 'Default';
 
   void _openVolunteerSheet({VolunteerMember? existing}) {
     final nameCtrl = TextEditingController(text: existing?.name ?? '');
@@ -130,15 +132,39 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final filtered = widget.controller.volunteers.where((v) {
+      final matchesCheckIn = _checkInFilter == 'All' ||
+          (_checkInFilter == 'Checked in' && v.isCheckedIn) ||
+          (_checkInFilter == 'Pending' && !v.isCheckedIn);
+      if (!matchesCheckIn) return false;
       if (_query.isEmpty) return true;
       final q = _query.toLowerCase();
       return v.name.toLowerCase().contains(q) ||
           v.role.toLowerCase().contains(q) ||
           v.zone.toLowerCase().contains(q);
     }).toList();
+    if (_sortBy == 'Name') {
+      filtered.sort((a, b) => a.name.compareTo(b.name));
+    } else if (_sortBy == 'Zone') {
+      filtered.sort((a, b) => a.zone.compareTo(b.zone));
+    }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Volunteer team')),
+      appBar: AppBar(
+        title: const Text('Volunteer team'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Sort volunteers',
+            icon: const Icon(Icons.sort),
+            initialValue: _sortBy,
+            onSelected: (value) => setState(() => _sortBy = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'Default', child: Text('Default order')),
+              PopupMenuItem(value: 'Name', child: Text('Name (A–Z)')),
+              PopupMenuItem(value: 'Zone', child: Text('Zone (A–Z)')),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-volunteers',
         onPressed: _openVolunteerSheet,
@@ -148,13 +174,33 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: TextField(
               onChanged: (value) => setState(() => _query = value),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 hintText: 'Search by name, role, or zone',
               ),
+            ),
+          ),
+          SizedBox(
+            height: 44,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              scrollDirection: Axis.horizontal,
+              children: ['All', 'Checked in', 'Pending']
+                  .map(
+                    (status) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        label: Text(status),
+                        selected: _checkInFilter == status,
+                        onSelected: (_) =>
+                            setState(() => _checkInFilter = status),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
           Expanded(

@@ -15,6 +15,7 @@ class NeedsManagementScreen extends StatefulWidget {
 
 class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
   NeedStatus? _statusFilter;
+  String _sortBy = 'Default';
 
   Color _statusColor(BuildContext context, NeedStatus status) {
     final colors = Theme.of(context).colorScheme;
@@ -178,7 +179,26 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Festival needs')),
+      appBar: AppBar(
+        title: const Text('Festival needs'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Sort needs',
+            icon: const Icon(Icons.sort),
+            initialValue: _sortBy,
+            onSelected: (value) => setState(() => _sortBy = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'Default', child: Text('Default order')),
+              PopupMenuItem(value: 'Cost', child: Text('Cost (High–Low)')),
+              PopupMenuItem(
+                value: 'Quantity',
+                child: Text('Quantity (High–Low)'),
+              ),
+              PopupMenuItem(value: 'Name', child: Text('Name (A–Z)')),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-needs',
         onPressed: _openNeedSheet,
@@ -191,6 +211,13 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
           final items = widget.controller.needs.where((n) {
             return _statusFilter == null || n.status == _statusFilter;
           }).toList();
+          if (_sortBy == 'Cost') {
+            items.sort((a, b) => b.totalCost.compareTo(a.totalCost));
+          } else if (_sortBy == 'Quantity') {
+            items.sort((a, b) => b.quantity.compareTo(a.quantity));
+          } else if (_sortBy == 'Name') {
+            items.sort((a, b) => a.name.compareTo(b.name));
+          }
 
           return Column(
             children: [

@@ -16,6 +16,8 @@ class FestivalPlansScreen extends StatefulWidget {
 
 class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
   String _query = '';
+  String _statusFilter = 'All';
+  String _sortBy = 'Default';
 
   Future<void> _openAddPlanForm({FestivalPlan? existingPlan}) async {
     await Navigator.of(context).push(
@@ -34,7 +36,22 @@ class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Festival plans')),
+      appBar: AppBar(
+        title: const Text('Festival plans'),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Sort plans',
+            icon: const Icon(Icons.sort),
+            initialValue: _sortBy,
+            onSelected: (value) => setState(() => _sortBy = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'Default', child: Text('Default order')),
+              PopupMenuItem(value: 'Name', child: Text('Name (A–Z)')),
+              PopupMenuItem(value: 'Guests', child: Text('Guests (High–Low)')),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-plans',
         onPressed: _openAddPlanForm,
@@ -45,22 +62,51 @@ class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
         listenable: widget.controller,
         builder: (context, _) {
           final plans = widget.controller.plans.where((p) {
+            final matchesStatus = _statusFilter == 'All' ||
+                (_statusFilter == 'Active' && p.isActive) ||
+                (_statusFilter == 'Upcoming' && !p.isActive);
+            if (!matchesStatus) return false;
             if (_query.isEmpty) return true;
             final q = _query.toLowerCase();
             return p.name.toLowerCase().contains(q) ||
                 p.venue.toLowerCase().contains(q);
           }).toList();
+          if (_sortBy == 'Name') {
+            plans.sort((a, b) => a.name.compareTo(b.name));
+          } else if (_sortBy == 'Guests') {
+            plans.sort((a, b) => b.expectedGuests.compareTo(a.expectedGuests));
+          }
 
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: TextField(
                   onChanged: (value) => setState(() => _query = value),
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.search),
                     hintText: 'Search festival plans by name or venue',
                   ),
+                ),
+              ),
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  scrollDirection: Axis.horizontal,
+                  children: ['All', 'Active', 'Upcoming']
+                      .map(
+                        (status) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: Text(status),
+                            selected: _statusFilter == status,
+                            onSelected: (_) =>
+                                setState(() => _statusFilter = status),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
               Expanded(
