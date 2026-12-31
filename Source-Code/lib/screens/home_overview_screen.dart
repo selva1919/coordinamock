@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
 import 'festival_plans_screen.dart';
+import 'needs_management_screen.dart';
 import 'readiness_dashboard_screen.dart';
 
 class HomeOverviewScreen extends StatelessWidget {
@@ -229,6 +230,30 @@ class HomeOverviewScreen extends StatelessWidget {
                                 size: 18,
                               ),
                               label: const Text('Festival plans'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => NeedsManagementScreen(
+                                      controller: controller,
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white70),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.inventory_2_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Needs'),
                             ),
                           ],
                         ),

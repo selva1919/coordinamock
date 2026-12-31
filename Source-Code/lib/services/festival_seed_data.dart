@@ -35,6 +35,45 @@ abstract final class FestivalSeedData {
         ),
       ];
 
+  static List<FestivalNeed> needs() => const [
+        FestivalNeed(
+          id: 'ned-1',
+          name: 'Folding chairs',
+          category: 'Seating',
+          quantity: 60,
+          unitCost: 3.5,
+          status: NeedStatus.ordered,
+          notes: 'Deliver to Bandstand by Saturday 1 PM.',
+        ),
+        FestivalNeed(
+          id: 'ned-2',
+          name: 'LED festoon string lights',
+          category: 'Lighting',
+          quantity: 12,
+          unitCost: 18.0,
+          status: NeedStatus.ready,
+          notes: 'Tested with extension reels.',
+        ),
+        FestivalNeed(
+          id: 'ned-3',
+          name: 'Compostable plates (pack of 50)',
+          category: 'Food Zone',
+          quantity: 10,
+          unitCost: 9.0,
+          status: NeedStatus.needed,
+          notes: 'Order eco-certified supplier.',
+        ),
+        FestivalNeed(
+          id: 'ned-4',
+          name: 'First-aid supply kit',
+          category: 'Safety',
+          quantity: 2,
+          unitCost: 32.0,
+          status: NeedStatus.ready,
+          notes: 'Assigned to Main Gate tent.',
+        ),
+      ];
+
   static List<FestivalEvent> events() => const [
         FestivalEvent(
           id: 'evt-1',

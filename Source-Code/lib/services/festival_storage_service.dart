@@ -27,6 +27,22 @@ class FestivalStorageService {
     );
   }
 
+  List<FestivalNeed> loadNeeds() {
+    final raw = _prefs?.getString(AppConstants.needsStorageKey);
+    if (raw == null || raw.isEmpty) return FestivalSeedData.needs();
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .map((e) => FestivalNeed.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveNeeds(List<FestivalNeed> needs) async {
+    await _prefs?.setString(
+      AppConstants.needsStorageKey,
+      jsonEncode(needs.map((e) => e.toJson()).toList()),
+    );
+  }
+
   List<FestivalEvent> loadEvents() {
     final raw = _prefs?.getString(AppConstants.eventsStorageKey);
     if (raw == null || raw.isEmpty) return FestivalSeedData.events();

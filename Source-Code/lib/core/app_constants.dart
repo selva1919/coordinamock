@@ -9,6 +9,7 @@ abstract final class AppConstants {
   static const themeModeStorageKey = 'coordina_theme_mode_v1';
   static const userEmailStorageKey = 'coordina_user_email_v1';
   static const plansStorageKey = 'coordina_plans_v1';
+  static const needsStorageKey = 'coordina_needs_v1';
 
   static const eventCategories = [
     'All',

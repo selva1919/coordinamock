@@ -135,4 +135,26 @@ void main() {
 
     expect(find.text('Winter Lantern Gala'), findsOneWidget);
   });
+
+  testWidgets('Needs screen shows items and adds a new requirement',
+      (tester) async {
+    await tester.pumpWidget(const CoordinaApp());
+    await tester.tap(find.text('Needs'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Festival needs'), findsOneWidget);
+    expect(find.text('Folding chairs'), findsOneWidget);
+
+    await tester.tap(find.text('Add need'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Requirement name'),
+      'Portable microphones',
+    );
+    await tester.tap(find.text('Save requirement'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Portable microphones'), findsOneWidget);
+  });
 }

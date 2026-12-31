@@ -6,6 +6,7 @@ import '../services/festival_storage_service.dart';
 class FestivalController extends ChangeNotifier {
   FestivalController(this._storage) {
     _plans = _storage.loadPlans();
+    _needs = _storage.loadNeeds();
     _events = _storage.loadEvents();
     _tasks = _storage.loadTasks();
     _volunteers = _storage.loadVolunteers();
@@ -17,6 +18,7 @@ class FestivalController extends ChangeNotifier {
   final FestivalStorageService _storage;
 
   late List<FestivalPlan> _plans;
+  late List<FestivalNeed> _needs;
   late List<FestivalEvent> _events;
   late List<FestivalTask> _tasks;
   late List<VolunteerMember> _volunteers;
@@ -38,6 +40,7 @@ class FestivalController extends ChangeNotifier {
   bool get isSignedIn => _userEmail != null && _userEmail!.isNotEmpty;
 
   List<FestivalPlan> get plans => List.unmodifiable(_plans);
+  List<FestivalNeed> get needs => List.unmodifiable(_needs);
   List<FestivalEvent> get events => List.unmodifiable(_events);
   List<FestivalTask> get tasks => List.unmodifiable(_tasks);
   List<VolunteerMember> get volunteers => List.unmodifiable(_volunteers);
@@ -53,6 +56,10 @@ class FestivalController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
 
   int get completedTaskCount => _tasks.where((t) => t.isCompleted).length;
+  int get readyNeedsCount =>
+      _needs.where((n) => n.status == NeedStatus.ready).length;
+  double get totalNeedsCost =>
+      _needs.fold(0.0, (sum, need) => sum + need.totalCost);
   int get pendingTaskCount => _tasks.length - completedTaskCount;
   double get taskProgress =>
       _tasks.isEmpty ? 0 : completedTaskCount / _tasks.length;
@@ -155,6 +162,44 @@ class FestivalController extends ChangeNotifier {
     }
     _plans = remaining;
     _storage.savePlans(_plans);
+    notifyListeners();
+  }
+
+  void addNeed({
+    required String name,
+    required String category,
+    required int quantity,
+    required double unitCost,
+    NeedStatus status = NeedStatus.needed,
+    String notes = '',
+  }) {
+    _needs = [
+      FestivalNeed(
+        id: _nextId('ned'),
+        name: name.trim(),
+        category: category.trim(),
+        quantity: quantity,
+        unitCost: unitCost,
+        status: status,
+        notes: notes.trim(),
+      ),
+      ..._needs,
+    ];
+    _storage.saveNeeds(_needs);
+    notifyListeners();
+  }
+
+  void cycleNeedStatus(String needId) {
+    _needs = _needs
+        .map((n) => n.id == needId ? n.copyWith(status: n.status.next) : n)
+        .toList();
+    _storage.saveNeeds(_needs);
+    notifyListeners();
+  }
+
+  void deleteNeed(String needId) {
+    _needs = _needs.where((n) => n.id != needId).toList();
+    _storage.saveNeeds(_needs);
     notifyListeners();
   }
 
