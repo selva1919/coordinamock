@@ -329,9 +329,15 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
                                             message:
                                                 'Remove "${need.name}" from festival needs?',
                                           );
-                                          if (ok) {
+                                          if (ok && context.mounted) {
                                             widget.controller
                                                 .deleteNeed(need.id);
+                                            showUndoDeleteSnackBar(
+                                              context,
+                                              label: need.name,
+                                              onUndo: () => widget.controller
+                                                  .restoreNeed(need),
+                                            );
                                           }
                                         },
                                       ),

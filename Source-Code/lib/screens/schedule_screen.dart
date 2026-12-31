@@ -208,8 +208,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   IconButton(
                                     tooltip: 'Delete event',
                                     icon: const Icon(Icons.delete_outline),
-                                    onPressed: () => widget.controller
-                                        .deleteEvent(event.id),
+                                    onPressed: () {
+                                      widget.controller.deleteEvent(event.id);
+                                      showUndoDeleteSnackBar(
+                                        context,
+                                        label: event.title,
+                                        onUndo: () => widget.controller
+                                            .restoreEvent(event),
+                                      );
+                                    },
                                   ),
                                 ],
                               ),

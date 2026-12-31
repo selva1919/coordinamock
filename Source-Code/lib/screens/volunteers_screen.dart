@@ -220,9 +220,15 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
                                     message:
                                         'Remove ${member.name} from the team?',
                                   );
-                                  if (ok) {
+                                  if (ok && context.mounted) {
                                     widget.controller
                                         .deleteVolunteer(member.id);
+                                    showUndoDeleteSnackBar(
+                                      context,
+                                      label: member.name,
+                                      onUndo: () => widget.controller
+                                          .restoreVolunteer(member),
+                                    );
                                   }
                                 },
                               ),

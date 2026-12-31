@@ -183,4 +183,22 @@ void main() {
 
     expect(find.text('Extended stage lighting test'), findsOneWidget);
   });
+
+  testWidgets('Deleting an event shows Undo snackbar and restores it',
+      (tester) async {
+    await tester.pumpWidget(const CoordinaApp());
+    await tester.tap(find.text('Schedule'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Opening Lantern Parade'), findsOneWidget);
+    await tester.tap(find.byTooltip('Delete event').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Opening Lantern Parade'), findsNothing);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Opening Lantern Parade'), findsOneWidget);
+  });
 }

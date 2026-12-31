@@ -134,9 +134,15 @@ class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
                                             message:
                                                 'Remove "${plan.name}" from your plans?',
                                           );
-                                          if (ok) {
+                                          if (ok && context.mounted) {
                                             widget.controller
                                                 .deletePlan(plan.id);
+                                            showUndoDeleteSnackBar(
+                                              context,
+                                              label: plan.name,
+                                              onUndo: () => widget.controller
+                                                  .restorePlan(plan),
+                                            );
                                           }
                                         },
                                       ),

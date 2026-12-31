@@ -153,8 +153,15 @@ class AnnouncementsScreen extends StatelessWidget {
                             IconButton(
                               tooltip: 'Delete update',
                               icon: const Icon(Icons.delete_outline),
-                              onPressed: () =>
-                                  controller.deleteAnnouncement(item.id),
+                              onPressed: () {
+                                controller.deleteAnnouncement(item.id);
+                                showUndoDeleteSnackBar(
+                                  context,
+                                  label: item.title,
+                                  onUndo: () =>
+                                      controller.restoreAnnouncement(item),
+                                );
+                              },
                             ),
                           ],
                         ),

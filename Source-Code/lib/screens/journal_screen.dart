@@ -287,9 +287,15 @@ class _JournalScreenState extends State<JournalScreen> {
                                             message:
                                                 'Remove "${entry.title}" from the journal?',
                                           );
-                                          if (ok) {
+                                          if (ok && context.mounted) {
                                             widget.controller
                                                 .deleteJournalEntry(entry.id);
+                                            showUndoDeleteSnackBar(
+                                              context,
+                                              label: entry.title,
+                                              onUndo: () => widget.controller
+                                                  .restoreJournalEntry(entry),
+                                            );
                                           }
                                         },
                                       ),

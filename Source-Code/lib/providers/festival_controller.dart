@@ -180,6 +180,16 @@ class FestivalController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void restorePlan(FestivalPlan plan) {
+    if (_plans.any((p) => p.id == plan.id)) return;
+    _plans = [
+      plan,
+      ..._plans.map((p) => plan.isActive ? p.copyWith(isActive: false) : p),
+    ];
+    _storage.savePlans(_plans);
+    notifyListeners();
+  }
+
   void addNeed({
     required String name,
     required String category,
@@ -224,6 +234,13 @@ class FestivalController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void restoreNeed(FestivalNeed need) {
+    if (_needs.any((n) => n.id == need.id)) return;
+    _needs = [need, ..._needs];
+    _storage.saveNeeds(_needs);
+    notifyListeners();
+  }
+
   void addJournalEntry({
     required String title,
     required String content,
@@ -256,6 +273,13 @@ class FestivalController extends ChangeNotifier {
   void deleteJournalEntry(String entryId) {
     _journalEntries =
         _journalEntries.where((entry) => entry.id != entryId).toList();
+    _storage.saveJournalEntries(_journalEntries);
+    notifyListeners();
+  }
+
+  void restoreJournalEntry(JournalEntry entry) {
+    if (_journalEntries.any((e) => e.id == entry.id)) return;
+    _journalEntries = [entry, ..._journalEntries];
     _storage.saveJournalEntries(_journalEntries);
     notifyListeners();
   }
@@ -300,6 +324,13 @@ class FestivalController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void restoreEvent(FestivalEvent event) {
+    if (_events.any((e) => e.id == event.id)) return;
+    _events = [event, ..._events];
+    _storage.saveEvents(_events);
+    notifyListeners();
+  }
+
   void addTask({
     required String title,
     required String category,
@@ -333,6 +364,13 @@ class FestivalController extends ChangeNotifier {
 
   void deleteTask(String taskId) {
     _tasks = _tasks.where((t) => t.id != taskId).toList();
+    _storage.saveTasks(_tasks);
+    notifyListeners();
+  }
+
+  void restoreTask(FestivalTask task) {
+    if (_tasks.any((t) => t.id == task.id)) return;
+    _tasks = [task, ..._tasks];
     _storage.saveTasks(_tasks);
     notifyListeners();
   }
@@ -381,6 +419,13 @@ class FestivalController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void restoreVolunteer(VolunteerMember member) {
+    if (_volunteers.any((v) => v.id == member.id)) return;
+    _volunteers = [member, ..._volunteers];
+    _storage.saveVolunteers(_volunteers);
+    notifyListeners();
+  }
+
   void addAnnouncement({
     required String title,
     required String message,
@@ -414,6 +459,13 @@ class FestivalController extends ChangeNotifier {
   void deleteAnnouncement(String announcementId) {
     _announcements =
         _announcements.where((a) => a.id != announcementId).toList();
+    _storage.saveAnnouncements(_announcements);
+    notifyListeners();
+  }
+
+  void restoreAnnouncement(FestivalAnnouncement announcement) {
+    if (_announcements.any((a) => a.id == announcement.id)) return;
+    _announcements = [announcement, ..._announcements];
     _storage.saveAnnouncements(_announcements);
     notifyListeners();
   }

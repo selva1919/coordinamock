@@ -259,8 +259,15 @@ class _TasksScreenState extends State<TasksScreen> {
                               IconButton(
                                 tooltip: 'Delete task',
                                 icon: const Icon(Icons.delete_outline),
-                                onPressed: () =>
-                                    widget.controller.deleteTask(task.id),
+                                onPressed: () {
+                                  widget.controller.deleteTask(task.id);
+                                  showUndoDeleteSnackBar(
+                                    context,
+                                    label: task.title,
+                                    onUndo: () =>
+                                        widget.controller.restoreTask(task),
+                                  );
+                                },
                               ),
                             ],
                           ),
