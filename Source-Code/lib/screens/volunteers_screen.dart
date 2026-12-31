@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
+import '../utils/app_feedback.dart';
 import '../widgets/widgets.dart';
 
 class VolunteersScreen extends StatefulWidget {
@@ -88,7 +89,13 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () {
-                    if (nameCtrl.text.trim().isEmpty) return;
+                    if (nameCtrl.text.trim().isEmpty) {
+                      AppFeedback.showError(
+                        sheetContext,
+                        'Please enter the volunteer name.',
+                      );
+                      return;
+                    }
                     if (isEditing) {
                       widget.controller.updateVolunteer(
                         existing.copyWith(
@@ -117,6 +124,12 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
                       );
                     }
                     Navigator.pop(sheetContext);
+                    AppFeedback.showSuccess(
+                      context,
+                      isEditing
+                          ? 'Updated volunteer "${nameCtrl.text.trim()}"'
+                          : 'Added volunteer "${nameCtrl.text.trim()}"',
+                    );
                   },
                   child: Text(isEditing ? 'Update volunteer' : 'Save volunteer'),
                 ),

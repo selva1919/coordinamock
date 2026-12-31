@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
+import '../utils/app_feedback.dart';
 import '../widgets/widgets.dart';
 
 class JournalScreen extends StatefulWidget {
@@ -116,6 +117,10 @@ class _JournalScreenState extends State<JournalScreen> {
                       onPressed: () {
                         if (titleCtrl.text.trim().isEmpty ||
                             contentCtrl.text.trim().isEmpty) {
+                          AppFeedback.showError(
+                            sheetContext,
+                            'Please enter both a title and details.',
+                          );
                           return;
                         }
                         if (isEditing) {
@@ -140,6 +145,12 @@ class _JournalScreenState extends State<JournalScreen> {
                           );
                         }
                         Navigator.pop(sheetContext);
+                        AppFeedback.showSuccess(
+                          context,
+                          isEditing
+                              ? 'Updated journal entry'
+                              : 'Saved journal entry',
+                        );
                       },
                       child: Text(isEditing ? 'Update entry' : 'Save entry'),
                     ),

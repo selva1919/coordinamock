@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
+import '../utils/app_feedback.dart';
 import '../widgets/widgets.dart';
 
 class NeedsManagementScreen extends StatefulWidget {
@@ -128,7 +129,13 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () {
-                        if (nameCtrl.text.trim().isEmpty) return;
+                        if (nameCtrl.text.trim().isEmpty) {
+                          AppFeedback.showError(
+                            sheetContext,
+                            'Please enter a requirement name.',
+                          );
+                          return;
+                        }
                         final qty = int.tryParse(qtyCtrl.text.trim()) ?? 1;
                         final cost =
                             double.tryParse(costCtrl.text.trim()) ?? 0.0;
@@ -158,6 +165,12 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
                           );
                         }
                         Navigator.pop(sheetContext);
+                        AppFeedback.showSuccess(
+                          context,
+                          isEditing
+                              ? 'Updated "${nameCtrl.text.trim()}"'
+                              : 'Added "${nameCtrl.text.trim()}"',
+                        );
                       },
                       child: Text(
                         isEditing ? 'Update requirement' : 'Save requirement',
