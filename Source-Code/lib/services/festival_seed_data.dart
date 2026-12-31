@@ -1,0 +1,160 @@
+import '../models/festival_models.dart';
+
+abstract final class FestivalSeedData {
+  static List<FestivalEvent> events() => const [
+        FestivalEvent(
+          id: 'evt-1',
+          title: 'Opening Lantern Parade',
+          dateLabel: 'Sat, Jan 16',
+          timeSlot: '5:30 PM – 6:30 PM',
+          venue: 'Maple Street Square',
+          coordinator: 'Meera Nair',
+          category: 'Cultural',
+          notes: 'Gather near the north fountain with paper lanterns.',
+          rsvpCount: 64,
+        ),
+        FestivalEvent(
+          id: 'evt-2',
+          title: 'Community Food Fair',
+          dateLabel: 'Sat, Jan 16',
+          timeSlot: '6:30 PM – 9:00 PM',
+          venue: 'East Lawn Pavilion',
+          coordinator: 'Arjun Rao',
+          category: 'Food',
+          notes: '12 home-chef stalls with vegetarian & allergy labels.',
+          rsvpCount: 112,
+        ),
+        FestivalEvent(
+          id: 'evt-3',
+          title: 'Acoustic Folk & Kids Stage',
+          dateLabel: 'Sun, Jan 17',
+          timeSlot: '4:00 PM – 6:00 PM',
+          venue: 'Bandstand Stage',
+          coordinator: 'Priya Menon',
+          category: 'Music',
+          notes: 'Soundcheck starts at 3:15 PM; bring extra chairs.',
+          rsvpCount: 78,
+        ),
+        FestivalEvent(
+          id: 'evt-4',
+          title: 'Craft & Rangoli Workshop',
+          dateLabel: 'Sun, Jan 17',
+          timeSlot: '10:00 AM – 12:00 PM',
+          venue: 'Community Hall',
+          coordinator: 'David Thomas',
+          category: 'Workshop',
+          notes: 'Supplies provided for up to 40 neighbourhood families.',
+          rsvpCount: 39,
+        ),
+      ];
+
+  static List<FestivalTask> tasks() => const [
+        FestivalTask(
+          id: 'tsk-1',
+          title: 'Confirm generator backup for bandstand',
+          category: 'Power',
+          assignee: 'Vikram S.',
+          dueLabel: 'Fri 6 PM',
+          priority: TaskPriority.high,
+        ),
+        FestivalTask(
+          id: 'tsk-2',
+          title: 'Hang festoon lights across Maple Street',
+          category: 'Decor',
+          assignee: 'Decor Team',
+          dueLabel: 'Sat 11 AM',
+          priority: TaskPriority.high,
+          isCompleted: true,
+        ),
+        FestivalTask(
+          id: 'tsk-3',
+          title: 'Set up waste sorting & compost bins',
+          category: 'Cleanup',
+          assignee: 'Green Squad',
+          dueLabel: 'Sat 3 PM',
+          priority: TaskPriority.medium,
+        ),
+        FestivalTask(
+          id: 'tsk-4',
+          title: 'Print stall map & emergency contact cards',
+          category: 'Signage',
+          assignee: 'Ananya K.',
+          dueLabel: 'Fri 2 PM',
+          priority: TaskPriority.low,
+          isCompleted: true,
+        ),
+        FestivalTask(
+          id: 'tsk-5',
+          title: 'Stock first-aid tent near main gate',
+          category: 'Safety',
+          assignee: 'Dr. Kavita',
+          dueLabel: 'Sat 4 PM',
+          priority: TaskPriority.high,
+        ),
+      ];
+
+  static List<VolunteerMember> volunteers() => const [
+        VolunteerMember(
+          id: 'vol-1',
+          name: 'Meera Nair',
+          role: 'Stage Lead',
+          shift: 'Sat 4–9 PM',
+          zone: 'Bandstand',
+          phone: '555-0142',
+          isCheckedIn: true,
+        ),
+        VolunteerMember(
+          id: 'vol-2',
+          name: 'Arjun Rao',
+          role: 'Food Zone Coordinator',
+          shift: 'Sat 5–10 PM',
+          zone: 'East Lawn',
+          phone: '555-0188',
+          isCheckedIn: true,
+        ),
+        VolunteerMember(
+          id: 'vol-3',
+          name: 'Priya Menon',
+          role: 'Guest Welcome',
+          shift: 'Sun 3–7 PM',
+          zone: 'Main Gate',
+          phone: '555-0164',
+        ),
+        VolunteerMember(
+          id: 'vol-4',
+          name: 'David Thomas',
+          role: 'Logistics & Tables',
+          shift: 'Sat 2–6 PM',
+          zone: 'Community Hall',
+          phone: '555-0197',
+        ),
+      ];
+
+  static List<FestivalAnnouncement> announcements() => const [
+        FestivalAnnouncement(
+          id: 'ann-1',
+          title: 'Road closure notice',
+          message:
+              'Maple Street between 2nd and 4th Ave will be pedestrian-only on Sat from 4:00 PM to 10:30 PM.',
+          author: 'Festival Committee',
+          timestampLabel: '2h ago',
+          isPinned: true,
+        ),
+        FestivalAnnouncement(
+          id: 'ann-2',
+          title: 'Volunteer briefing at 4 PM',
+          message:
+              'All Saturday shift leads please meet at the Community Hall porch for badges and walkie-talkies.',
+          author: 'Meera Nair',
+          timestampLabel: '5h ago',
+        ),
+        FestivalAnnouncement(
+          id: 'ann-3',
+          title: 'Bring reusable bottles',
+          message:
+              'Free filtered water refill stations are available beside the Bandstand and East Lawn.',
+          author: 'Green Squad',
+          timestampLabel: '1d ago',
+        ),
+      ];
+}
