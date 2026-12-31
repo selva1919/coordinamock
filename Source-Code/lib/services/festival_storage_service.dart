@@ -11,119 +11,120 @@ class FestivalStorageService {
 
   final SharedPreferences? _prefs;
 
-  List<FestivalPlan> loadPlans() {
-    final raw = _prefs?.getString(AppConstants.plansStorageKey);
-    if (raw == null || raw.isEmpty) return FestivalSeedData.plans();
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((e) => FestivalPlan.fromJson(e as Map<String, dynamic>))
-        .toList();
+  List<T> _loadList<T>({
+    required String key,
+    required T Function(Map<String, dynamic>) fromJson,
+    required List<T> Function() fallback,
+  }) {
+    final raw = _prefs?.getString(key);
+    if (raw == null || raw.isEmpty) return fallback();
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      return decoded
+          .map((item) => fromJson(item as Map<String, dynamic>))
+          .toList();
+    } on FormatException {
+      return fallback();
+    } on TypeError {
+      return fallback();
+    }
   }
 
-  Future<void> savePlans(List<FestivalPlan> plans) async {
+  Future<void> _saveList<T>({
+    required String key,
+    required List<T> items,
+    required Map<String, dynamic> Function(T) toJson,
+  }) async {
     await _prefs?.setString(
-      AppConstants.plansStorageKey,
-      jsonEncode(plans.map((e) => e.toJson()).toList()),
+      key,
+      jsonEncode(items.map(toJson).toList()),
     );
   }
 
-  List<FestivalNeed> loadNeeds() {
-    final raw = _prefs?.getString(AppConstants.needsStorageKey);
-    if (raw == null || raw.isEmpty) return FestivalSeedData.needs();
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((e) => FestivalNeed.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
+  List<FestivalPlan> loadPlans() => _loadList(
+        key: AppConstants.plansStorageKey,
+        fromJson: FestivalPlan.fromJson,
+        fallback: FestivalSeedData.plans,
+      );
 
-  Future<void> saveNeeds(List<FestivalNeed> needs) async {
-    await _prefs?.setString(
-      AppConstants.needsStorageKey,
-      jsonEncode(needs.map((e) => e.toJson()).toList()),
-    );
-  }
+  Future<void> savePlans(List<FestivalPlan> plans) => _saveList(
+        key: AppConstants.plansStorageKey,
+        items: plans,
+        toJson: (item) => item.toJson(),
+      );
 
-  List<JournalEntry> loadJournalEntries() {
-    final raw = _prefs?.getString(AppConstants.journalStorageKey);
-    if (raw == null || raw.isEmpty) return FestivalSeedData.journalEntries();
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((e) => JournalEntry.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
+  List<FestivalNeed> loadNeeds() => _loadList(
+        key: AppConstants.needsStorageKey,
+        fromJson: FestivalNeed.fromJson,
+        fallback: FestivalSeedData.needs,
+      );
 
-  Future<void> saveJournalEntries(List<JournalEntry> entries) async {
-    await _prefs?.setString(
-      AppConstants.journalStorageKey,
-      jsonEncode(entries.map((e) => e.toJson()).toList()),
-    );
-  }
+  Future<void> saveNeeds(List<FestivalNeed> needs) => _saveList(
+        key: AppConstants.needsStorageKey,
+        items: needs,
+        toJson: (item) => item.toJson(),
+      );
 
-  List<FestivalEvent> loadEvents() {
-    final raw = _prefs?.getString(AppConstants.eventsStorageKey);
-    if (raw == null || raw.isEmpty) return FestivalSeedData.events();
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((e) => FestivalEvent.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
+  List<JournalEntry> loadJournalEntries() => _loadList(
+        key: AppConstants.journalStorageKey,
+        fromJson: JournalEntry.fromJson,
+        fallback: FestivalSeedData.journalEntries,
+      );
 
-  Future<void> saveEvents(List<FestivalEvent> events) async {
-    await _prefs?.setString(
-      AppConstants.eventsStorageKey,
-      jsonEncode(events.map((e) => e.toJson()).toList()),
-    );
-  }
+  Future<void> saveJournalEntries(List<JournalEntry> entries) => _saveList(
+        key: AppConstants.journalStorageKey,
+        items: entries,
+        toJson: (item) => item.toJson(),
+      );
 
-  List<FestivalTask> loadTasks() {
-    final raw = _prefs?.getString(AppConstants.tasksStorageKey);
-    if (raw == null || raw.isEmpty) return FestivalSeedData.tasks();
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((e) => FestivalTask.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
+  List<FestivalEvent> loadEvents() => _loadList(
+        key: AppConstants.eventsStorageKey,
+        fromJson: FestivalEvent.fromJson,
+        fallback: FestivalSeedData.events,
+      );
 
-  Future<void> saveTasks(List<FestivalTask> tasks) async {
-    await _prefs?.setString(
-      AppConstants.tasksStorageKey,
-      jsonEncode(tasks.map((e) => e.toJson()).toList()),
-    );
-  }
+  Future<void> saveEvents(List<FestivalEvent> events) => _saveList(
+        key: AppConstants.eventsStorageKey,
+        items: events,
+        toJson: (item) => item.toJson(),
+      );
 
-  List<VolunteerMember> loadVolunteers() {
-    final raw = _prefs?.getString(AppConstants.volunteersStorageKey);
-    if (raw == null || raw.isEmpty) return FestivalSeedData.volunteers();
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((e) => VolunteerMember.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
+  List<FestivalTask> loadTasks() => _loadList(
+        key: AppConstants.tasksStorageKey,
+        fromJson: FestivalTask.fromJson,
+        fallback: FestivalSeedData.tasks,
+      );
 
-  Future<void> saveVolunteers(List<VolunteerMember> volunteers) async {
-    await _prefs?.setString(
-      AppConstants.volunteersStorageKey,
-      jsonEncode(volunteers.map((e) => e.toJson()).toList()),
-    );
-  }
+  Future<void> saveTasks(List<FestivalTask> tasks) => _saveList(
+        key: AppConstants.tasksStorageKey,
+        items: tasks,
+        toJson: (item) => item.toJson(),
+      );
 
-  List<FestivalAnnouncement> loadAnnouncements() {
-    final raw = _prefs?.getString(AppConstants.announcementsStorageKey);
-    if (raw == null || raw.isEmpty) return FestivalSeedData.announcements();
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((e) => FestivalAnnouncement.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
+  List<VolunteerMember> loadVolunteers() => _loadList(
+        key: AppConstants.volunteersStorageKey,
+        fromJson: VolunteerMember.fromJson,
+        fallback: FestivalSeedData.volunteers,
+      );
 
-  Future<void> saveAnnouncements(
-    List<FestivalAnnouncement> announcements,
-  ) async {
-    await _prefs?.setString(
-      AppConstants.announcementsStorageKey,
-      jsonEncode(announcements.map((e) => e.toJson()).toList()),
-    );
-  }
+  Future<void> saveVolunteers(List<VolunteerMember> volunteers) => _saveList(
+        key: AppConstants.volunteersStorageKey,
+        items: volunteers,
+        toJson: (item) => item.toJson(),
+      );
+
+  List<FestivalAnnouncement> loadAnnouncements() => _loadList(
+        key: AppConstants.announcementsStorageKey,
+        fromJson: FestivalAnnouncement.fromJson,
+        fallback: FestivalSeedData.announcements,
+      );
+
+  Future<void> saveAnnouncements(List<FestivalAnnouncement> announcements) =>
+      _saveList(
+        key: AppConstants.announcementsStorageKey,
+        items: announcements,
+        toJson: (item) => item.toJson(),
+      );
 
   String loadThemeMode() =>
       _prefs?.getString(AppConstants.themeModeStorageKey) ?? 'system';
@@ -140,5 +141,17 @@ class FestivalStorageService {
     } else {
       await _prefs?.setString(AppConstants.userEmailStorageKey, email);
     }
+  }
+
+  Future<void> clearAllData() async {
+    await _prefs?.remove(AppConstants.plansStorageKey);
+    await _prefs?.remove(AppConstants.needsStorageKey);
+    await _prefs?.remove(AppConstants.journalStorageKey);
+    await _prefs?.remove(AppConstants.eventsStorageKey);
+    await _prefs?.remove(AppConstants.tasksStorageKey);
+    await _prefs?.remove(AppConstants.volunteersStorageKey);
+    await _prefs?.remove(AppConstants.announcementsStorageKey);
+    await _prefs?.remove(AppConstants.themeModeStorageKey);
+    await _prefs?.remove(AppConstants.userEmailStorageKey);
   }
 }

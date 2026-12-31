@@ -94,6 +94,20 @@ class FestivalController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> resetAllLocalData() async {
+    await _storage.clearAllData();
+    _plans = _storage.loadPlans();
+    _needs = _storage.loadNeeds();
+    _journalEntries = _storage.loadJournalEntries();
+    _events = _storage.loadEvents();
+    _tasks = _storage.loadTasks();
+    _volunteers = _storage.loadVolunteers();
+    _announcements = _storage.loadAnnouncements();
+    _themeMode = _parseThemeMode(_storage.loadThemeMode());
+    _userEmail = _storage.loadUserEmail();
+    notifyListeners();
+  }
+
   String _nextId(String prefix) =>
       '$prefix-${DateTime.now().microsecondsSinceEpoch}';
 
