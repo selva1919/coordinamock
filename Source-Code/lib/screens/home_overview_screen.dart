@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
-import '../widgets/section_header.dart';
-import '../widgets/stat_card.dart';
+import '../widgets/widgets.dart';
 
 class HomeOverviewScreen extends StatelessWidget {
   const HomeOverviewScreen({
@@ -215,6 +214,52 @@ class HomeOverviewScreen extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 18),
+            SectionHeader(title: 'Quick actions'),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.event_outlined,
+                    label: 'Schedule',
+                    color: colors.primary,
+                    onTap: () => onNavigateTab(1),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.checklist_outlined,
+                    label: 'Tasks',
+                    color: colors.tertiary,
+                    onTap: () => onNavigateTab(2),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.groups_outlined,
+                    label: 'Team',
+                    color: colors.secondary,
+                    onTap: () => onNavigateTab(3),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.campaign_outlined,
+                    label: 'Updates',
+                    color: colors.error,
+                    onTap: () => onNavigateTab(4),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const SectionHeader(title: 'Venue map & navigation'),
+            const SizedBox(height: 8),
+            const FestivalMapCard(),
             if (pinned.isNotEmpty) ...[
               const SizedBox(height: 20),
               SectionHeader(
@@ -307,6 +352,50 @@ class HomeOverviewScreen extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  const _QuickActionTile({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color.withValues(alpha: 0.11),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );

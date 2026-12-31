@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:rainwater_calculator/app.dart';
 import 'package:rainwater_calculator/widgets/coordina_logo.dart';
@@ -27,6 +28,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Coordination tasks'), findsOneWidget);
     expect(find.text('Readiness progress'), findsOneWidget);
+  });
+
+  testWidgets('Home screen displays quick actions and venue map card',
+      (tester) async {
+    await tester.pumpWidget(const CoordinaApp());
+    final homeScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Quick actions'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Quick actions'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Google Maps Venue'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Google Maps Venue'), findsOneWidget);
+    expect(find.text('Navigate'), findsOneWidget);
   });
 
   testWidgets('Splash screen shows logo and transitions on tap',
