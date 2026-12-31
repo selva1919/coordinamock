@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
 import 'festival_plans_screen.dart';
+import 'global_search_screen.dart';
 import 'journal_screen.dart';
 import 'needs_management_screen.dart';
 import 'readiness_dashboard_screen.dart';
@@ -64,6 +65,21 @@ class HomeOverviewScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                IconButton.filledTonal(
+                  tooltip: 'Search all records',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => GlobalSearchScreen(
+                          controller: controller,
+                          onOpenTeamTab: () => onNavigateTab(3),
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.search),
+                ),
+                const SizedBox(width: 8),
                 if (controller.isSignedIn) ...[
                   IconButton.filledTonal(
                     tooltip: 'Sign out (${controller.userEmail})',

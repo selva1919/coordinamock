@@ -201,4 +201,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Opening Lantern Parade'), findsOneWidget);
   });
+
+  testWidgets('Global search finds plans, people, needs, and journal entries',
+      (tester) async {
+    await tester.pumpWidget(const CoordinaApp());
+    await tester.tap(find.byTooltip('Search all records'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search Coordina'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Maple');
+    await tester.pumpAndSettle();
+    expect(find.text('Maple Lights Festival'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Meera');
+    await tester.pumpAndSettle();
+    expect(find.text('Meera Nair'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'chairs');
+    await tester.pumpAndSettle();
+    expect(find.text('Folding chairs'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'pedestrian');
+    await tester.pumpAndSettle();
+    expect(find.text('Approved pedestrian-only hours'), findsOneWidget);
+  });
 }
