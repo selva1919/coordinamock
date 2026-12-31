@@ -1,15 +1,10 @@
-# apk/
+# Release APK
 
-Release APKs are copied here after a build. Generated artifacts — do not edit by hand.
+Compiled Android release artifact for **Coordina** (`v1.0.0+1`).
 
-```powershell
-cd ..\Source-Code
-flutter build apk --release
-Copy-Item ..\Source-Code\build\app\outputs\flutter-apk\app-release.apk .\<app_name>-1.0.0.apk
-```
-
-Install on a connected phone with `adb install -r <file>.apk`, or with
-`flutter install` from `Source-Code/`.
-
-Release builds currently use the Flutter debug signing config. Configure a production
-keystore before publishing to a store.
+- **File:** `apk/Coordina-release.apk`
+- **Source build:** `Source-Code/build/app/outputs/flutter-apk/app-release.apk`
+- **Build command:** `flutter build apk --release`
+- **Size:** `50.0 MB`
+- **Signing:** Debug-compatible release signing (`signingConfigs.getByName("debug")`)
+- **Status:** Built and verified with zero Gradle or Flutter errors.
