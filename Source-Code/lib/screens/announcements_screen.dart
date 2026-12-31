@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
+import '../utils/app_feedback.dart';
 import '../widgets/widgets.dart';
 
 class AnnouncementsScreen extends StatefulWidget {
@@ -75,6 +76,10 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       onPressed: () {
                         if (titleCtrl.text.trim().isEmpty ||
                             messageCtrl.text.trim().isEmpty) {
+                          AppFeedback.showError(
+                            sheetContext,
+                            'Please enter both a headline and message.',
+                          );
                           return;
                         }
                         widget.controller.addAnnouncement(
@@ -86,6 +91,10 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           isPinned: pin,
                         );
                         Navigator.pop(sheetContext);
+                        AppFeedback.showSuccess(
+                          context,
+                          'Published "${titleCtrl.text.trim()}"',
+                        );
                       },
                       child: const Text('Publish update'),
                     ),
@@ -207,15 +216,23 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                   IconButton(
                                     tooltip: 'Delete update',
                                     icon: const Icon(Icons.delete_outline),
-                                    onPressed: () {
-                                      widget.controller
-                                          .deleteAnnouncement(item.id);
-                                      showUndoDeleteSnackBar(
+                                    onPressed: () async {
+                                      final ok = await showDeleteConfirmDialog(
                                         context,
-                                        label: item.title,
-                                        onUndo: () => widget.controller
-                                            .restoreAnnouncement(item),
+                                        title: 'Delete update?',
+                                        message:
+                                            'Remove "${item.title}" from announcements?',
                                       );
+                                      if (ok && context.mounted) {
+                                        widget.controller
+                                            .deleteAnnouncement(item.id);
+                                        showUndoDeleteSnackBar(
+                                          context,
+                                          label: item.title,
+                                          onUndo: () => widget.controller
+                                              .restoreAnnouncement(item),
+                                        );
+                                      }
                                     },
                                   ),
                                 ],

@@ -194,6 +194,10 @@ void main() {
     await tester.tap(find.byTooltip('Delete event').first);
     await tester.pumpAndSettle();
 
+    expect(find.text('Delete event?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Opening Lantern Parade'), findsNothing);
     expect(find.text('Undo'), findsOneWidget);
 

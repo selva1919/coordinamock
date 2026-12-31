@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
+import '../utils/app_feedback.dart';
 import '../widgets/widgets.dart';
 
 class ScheduleScreen extends StatefulWidget {
@@ -113,6 +114,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       onPressed: () {
                         if (titleCtrl.text.trim().isEmpty ||
                             venueCtrl.text.trim().isEmpty) {
+                          AppFeedback.showError(
+                            sheetContext,
+                            'Please enter both an event title and venue.',
+                          );
                           return;
                         }
                         widget.controller.addEvent(
@@ -131,6 +136,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           notes: notesCtrl.text,
                         );
                         Navigator.pop(sheetContext);
+                        AppFeedback.showSuccess(
+                          context,
+                          'Added "${titleCtrl.text.trim()}" to schedule',
+                        );
                       },
                       child: const Text('Save event'),
                     ),
@@ -229,14 +238,22 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   IconButton(
                                     tooltip: 'Delete event',
                                     icon: const Icon(Icons.delete_outline),
-                                    onPressed: () {
-                                      widget.controller.deleteEvent(event.id);
-                                      showUndoDeleteSnackBar(
+                                    onPressed: () async {
+                                      final ok = await showDeleteConfirmDialog(
                                         context,
-                                        label: event.title,
-                                        onUndo: () => widget.controller
-                                            .restoreEvent(event),
+                                        title: 'Delete event?',
+                                        message:
+                                            'Remove "${event.title}" from the schedule?',
                                       );
+                                      if (ok && context.mounted) {
+                                        widget.controller.deleteEvent(event.id);
+                                        showUndoDeleteSnackBar(
+                                          context,
+                                          label: event.title,
+                                          onUndo: () => widget.controller
+                                              .restoreEvent(event),
+                                        );
+                                      }
                                     },
                                   ),
                                 ],

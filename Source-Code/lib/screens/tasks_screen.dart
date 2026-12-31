@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
+import '../utils/app_feedback.dart';
 import '../widgets/widgets.dart';
 
 class TasksScreen extends StatefulWidget {
@@ -97,7 +98,13 @@ class _TasksScreenState extends State<TasksScreen> {
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () {
-                        if (titleCtrl.text.trim().isEmpty) return;
+                        if (titleCtrl.text.trim().isEmpty) {
+                          AppFeedback.showError(
+                            sheetContext,
+                            'Please enter a task title.',
+                          );
+                          return;
+                        }
                         widget.controller.addTask(
                           title: titleCtrl.text,
                           category: categoryCtrl.text.isEmpty
@@ -110,6 +117,10 @@ class _TasksScreenState extends State<TasksScreen> {
                           priority: priority,
                         );
                         Navigator.pop(sheetContext);
+                        AppFeedback.showSuccess(
+                          context,
+                          'Added task "${titleCtrl.text.trim()}"',
+                        );
                       },
                       child: const Text('Add task'),
                     ),
@@ -283,14 +294,22 @@ class _TasksScreenState extends State<TasksScreen> {
                               IconButton(
                                 tooltip: 'Delete task',
                                 icon: const Icon(Icons.delete_outline),
-                                onPressed: () {
-                                  widget.controller.deleteTask(task.id);
-                                  showUndoDeleteSnackBar(
+                                onPressed: () async {
+                                  final ok = await showDeleteConfirmDialog(
                                     context,
-                                    label: task.title,
-                                    onUndo: () =>
-                                        widget.controller.restoreTask(task),
+                                    title: 'Delete task?',
+                                    message:
+                                        'Remove "${task.title}" from your task list?',
                                   );
+                                  if (ok && context.mounted) {
+                                    widget.controller.deleteTask(task.id);
+                                    showUndoDeleteSnackBar(
+                                      context,
+                                      label: task.title,
+                                      onUndo: () =>
+                                          widget.controller.restoreTask(task),
+                                    );
+                                  }
                                 },
                               ),
                             ],
