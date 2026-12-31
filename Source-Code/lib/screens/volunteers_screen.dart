@@ -118,6 +118,7 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Volunteer team')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-volunteers',
         onPressed: _openAddVolunteerSheet,
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Add volunteer'),

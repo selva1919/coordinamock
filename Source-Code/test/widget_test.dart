@@ -62,4 +62,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Schedule'), findsOneWidget);
   });
+
+  testWidgets('Login validates Gmail and opens dashboard', (tester) async {
+    await tester.pumpWidget(const CoordinaApp(requireLogin: true));
+    expect(find.text('Welcome to Coordina'), findsOneWidget);
+
+    await tester.tap(find.text('Sign in with Gmail'));
+    await tester.pump();
+    expect(find.text('Please enter your Gmail address'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'alex@gmail.com',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'secret123',
+    );
+    await tester.tap(find.text('Sign in with Gmail'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Readiness dashboard'), findsOneWidget);
+    await tester.tap(find.text('Readiness dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overall festival readiness'), findsOneWidget);
+    expect(find.text('Total plans'), findsOneWidget);
+    expect(find.text('Completed needs'), findsOneWidget);
+    expect(find.text('Pending tasks'), findsOneWidget);
+  });
 }

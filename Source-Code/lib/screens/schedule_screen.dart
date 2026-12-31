@@ -153,6 +153,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Festival schedule')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-schedule',
         onPressed: _openAddEventSheet,
         icon: const Icon(Icons.add),
         label: const Text('Add event'),

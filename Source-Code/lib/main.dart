@@ -11,6 +11,7 @@ Future<void> main() async {
     CoordinaApp(
       storage: FestivalStorageService(prefs),
       showSplash: true,
+      requireLogin: true,
     ),
   );
 }

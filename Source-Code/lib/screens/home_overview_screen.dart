@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
+import 'readiness_dashboard_screen.dart';
 
 class HomeOverviewScreen extends StatelessWidget {
   const HomeOverviewScreen({
@@ -60,6 +61,14 @@ class HomeOverviewScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (controller.isSignedIn) ...[
+                  IconButton.filledTonal(
+                    tooltip: 'Sign out (${controller.userEmail})',
+                    onPressed: controller.signOut,
+                    icon: const Icon(Icons.logout),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 IconButton.filledTonal(
                   tooltip: 'Switch theme (${controller.themeMode.name})',
                   onPressed: controller.cycleThemeMode,
@@ -159,13 +168,35 @@ class HomeOverviewScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              '${(controller.taskProgress * 100).round()}% ready',
+                              '${(controller.overallReadiness * 100).round()}% ready',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ReadinessDashboardScreen(
+                                  controller: controller,
+                                ),
+                              ),
+                            );
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: colors.primary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                          ),
+                          icon: const Icon(Icons.insights_outlined, size: 18),
+                          label: const Text('Readiness dashboard'),
                         ),
                       ],
                     ),
@@ -183,34 +214,32 @@ class HomeOverviewScreen extends StatelessWidget {
               childAspectRatio: 1.25,
               children: [
                 StatCard(
-                  label: 'Events',
+                  label: 'Total plans',
                   value: '${controller.events.length}',
                   icon: Icons.event_outlined,
                   color: colors.primary,
                   subtitle: '${controller.totalRsvps} RSVPs',
                 ),
                 StatCard(
-                  label: 'Tasks done',
-                  value:
-                      '${controller.completedTaskCount}/${controller.tasks.length}',
+                  label: 'Completed needs',
+                  value: '${controller.completedTaskCount}',
                   icon: Icons.task_alt,
+                  color: colors.primary,
+                  subtitle: 'Done',
+                ),
+                StatCard(
+                  label: 'Pending tasks',
+                  value: '${controller.pendingTaskCount}',
+                  icon: Icons.pending_actions_outlined,
                   color: colors.tertiary,
-                  subtitle: '${controller.pendingTaskCount} open',
+                  subtitle: 'Open',
                 ),
                 StatCard(
-                  label: 'Volunteers',
-                  value: '${controller.volunteers.length}',
-                  icon: Icons.groups_outlined,
+                  label: 'Festival readiness',
+                  value: '${(controller.overallReadiness * 100).round()}%',
+                  icon: Icons.insights_outlined,
                   color: colors.secondary,
-                  subtitle: '${controller.checkedInVolunteerCount} checked in',
-                ),
-                StatCard(
-                  label: 'Updates',
-                  value: '${controller.announcements.length}',
-                  icon: Icons.campaign_outlined,
-                  color: colors.error,
-                  subtitle:
-                      '${controller.announcements.where((a) => a.isPinned).length} pinned',
+                  subtitle: '${controller.checkedInVolunteerCount} in',
                 ),
               ],
             ),

@@ -99,6 +99,7 @@ class AnnouncementsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Updates')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-announcements',
         onPressed: () => _openPostSheet(context),
         icon: const Icon(Icons.campaign_outlined),
         label: const Text('Post update'),

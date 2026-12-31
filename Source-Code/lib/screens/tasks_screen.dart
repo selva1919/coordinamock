@@ -145,6 +145,7 @@ class _TasksScreenState extends State<TasksScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Coordination tasks')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-tasks',
         onPressed: _openAddTaskSheet,
         icon: const Icon(Icons.add_task),
         label: const Text('Add task'),

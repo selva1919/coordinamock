@@ -10,6 +10,7 @@ class FestivalController extends ChangeNotifier {
     _volunteers = _storage.loadVolunteers();
     _announcements = _storage.loadAnnouncements();
     _themeMode = _parseThemeMode(_storage.loadThemeMode());
+    _userEmail = _storage.loadUserEmail();
   }
 
   final FestivalStorageService _storage;
@@ -19,9 +20,12 @@ class FestivalController extends ChangeNotifier {
   late List<VolunteerMember> _volunteers;
   late List<FestivalAnnouncement> _announcements;
   late ThemeMode _themeMode;
+  String? _userEmail;
 
   String get festivalName => 'Maple Lights Festival';
   String get festivalDates => 'Jan 16 – 17 • Maple Street Square';
+  String? get userEmail => _userEmail;
+  bool get isSignedIn => _userEmail != null && _userEmail!.isNotEmpty;
 
   List<FestivalEvent> get events => List.unmodifiable(_events);
   List<FestivalTask> get tasks => List.unmodifiable(_tasks);
@@ -45,6 +49,29 @@ class FestivalController extends ChangeNotifier {
       _volunteers.where((v) => v.isCheckedIn).length;
   int get totalRsvps =>
       _events.fold(0, (sum, event) => sum + event.rsvpCount);
+
+  double get volunteerCheckInRate => _volunteers.isEmpty
+      ? 0
+      : checkedInVolunteerCount / _volunteers.length;
+
+  double get overallReadiness {
+    final taskScore = taskProgress * 0.6;
+    final volunteerScore = volunteerCheckInRate * 0.25;
+    final planScore = (_events.isNotEmpty ? 1.0 : 0.0) * 0.15;
+    return (taskScore + volunteerScore + planScore).clamp(0.0, 1.0);
+  }
+
+  void signIn(String email) {
+    _userEmail = email.trim().toLowerCase();
+    _storage.saveUserEmail(_userEmail);
+    notifyListeners();
+  }
+
+  void signOut() {
+    _userEmail = null;
+    _storage.saveUserEmail(null);
+    notifyListeners();
+  }
 
   String _nextId(String prefix) =>
       '$prefix-${DateTime.now().microsecondsSinceEpoch}';

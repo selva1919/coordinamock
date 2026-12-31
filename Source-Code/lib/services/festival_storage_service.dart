@@ -83,4 +83,14 @@ class FestivalStorageService {
   Future<void> saveThemeMode(String mode) async {
     await _prefs?.setString(AppConstants.themeModeStorageKey, mode);
   }
+
+  String? loadUserEmail() => _prefs?.getString(AppConstants.userEmailStorageKey);
+
+  Future<void> saveUserEmail(String? email) async {
+    if (email == null || email.isEmpty) {
+      await _prefs?.remove(AppConstants.userEmailStorageKey);
+    } else {
+      await _prefs?.setString(AppConstants.userEmailStorageKey, email);
+    }
+  }
 }

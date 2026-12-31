@@ -10,10 +10,12 @@ class CoordinaApp extends StatefulWidget {
     super.key,
     this.storage,
     this.showSplash = false,
+    this.requireLogin = false,
   });
 
   final FestivalStorageService? storage;
   final bool showSplash;
+  final bool requireLogin;
 
   @override
   State<CoordinaApp> createState() => _CoordinaAppState();
@@ -91,6 +93,24 @@ class _CoordinaAppState extends State<CoordinaApp> {
           ),
         );
 
+        Widget activeHome;
+        if (_showingSplash) {
+          activeHome = SplashScreen(
+            key: const ValueKey('splash'),
+            onFinished: () => setState(() => _showingSplash = false),
+          );
+        } else if (widget.requireLogin && !_controller.isSignedIn) {
+          activeHome = LoginScreen(
+            key: const ValueKey('login'),
+            onAuthenticated: _controller.signIn,
+          );
+        } else {
+          activeHome = KeyedSubtree(
+            key: const ValueKey('shell'),
+            child: shell,
+          );
+        }
+
         return MaterialApp(
           title: 'Coordina',
           debugShowCheckedModeBanner: false,
@@ -99,15 +119,7 @@ class _CoordinaAppState extends State<CoordinaApp> {
           themeMode: _controller.themeMode,
           home: AnimatedSwitcher(
             duration: const Duration(milliseconds: 450),
-            child: _showingSplash
-                ? SplashScreen(
-                    key: const ValueKey('splash'),
-                    onFinished: () => setState(() => _showingSplash = false),
-                  )
-                : KeyedSubtree(
-                    key: const ValueKey('shell'),
-                    child: shell,
-                  ),
+            child: activeHome,
           ),
         );
       },
