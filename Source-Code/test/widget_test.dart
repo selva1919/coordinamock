@@ -91,4 +91,30 @@ void main() {
     expect(find.text('Completed needs'), findsOneWidget);
     expect(find.text('Pending tasks'), findsOneWidget);
   });
+
+  testWidgets('Festival plans screen lists plans and adds a new plan',
+      (tester) async {
+    await tester.pumpWidget(const CoordinaApp());
+    await tester.tap(find.text('Festival plans'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Maple Lights Festival'), findsOneWidget);
+    expect(find.text('Spring Blossom Market'), findsOneWidget);
+
+    await tester.tap(find.text('Add plan'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Festival name'),
+      'Winter Lantern Gala',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Venue'),
+      'North Park Lawn',
+    );
+    await tester.tap(find.text('Save festival plan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Winter Lantern Gala'), findsOneWidget);
+  });
 }

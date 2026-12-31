@@ -1,6 +1,40 @@
 import '../models/festival_models.dart';
 
 abstract final class FestivalSeedData {
+  static List<FestivalPlan> plans() => const [
+        FestivalPlan(
+          id: 'pln-1',
+          name: 'Maple Lights Festival',
+          dateRange: 'Jan 16 – 17',
+          venue: 'Maple Street Square',
+          budgetEstimate: '\$2,400',
+          expectedGuests: 350,
+          description:
+              'Annual lantern parade, local food fair, and acoustic family stage.',
+          isActive: true,
+        ),
+        FestivalPlan(
+          id: 'pln-2',
+          name: 'Spring Blossom Market',
+          dateRange: 'Mar 21 – 22',
+          venue: 'East Lawn Pavilion',
+          budgetEstimate: '\$1,650',
+          expectedGuests: 220,
+          description:
+              'Neighbourhood plant swap, handmade crafts, and brunch stalls.',
+        ),
+        FestivalPlan(
+          id: 'pln-3',
+          name: 'Monsoon Music Evening',
+          dateRange: 'Jun 12',
+          venue: 'Bandstand Stage',
+          budgetEstimate: '\$1,200',
+          expectedGuests: 180,
+          description:
+              'Open-mic acoustic night with tea booths and covered seating.',
+        ),
+      ];
+
   static List<FestivalEvent> events() => const [
         FestivalEvent(
           id: 'evt-1',

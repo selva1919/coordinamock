@@ -11,6 +11,22 @@ class FestivalStorageService {
 
   final SharedPreferences? _prefs;
 
+  List<FestivalPlan> loadPlans() {
+    final raw = _prefs?.getString(AppConstants.plansStorageKey);
+    if (raw == null || raw.isEmpty) return FestivalSeedData.plans();
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .map((e) => FestivalPlan.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> savePlans(List<FestivalPlan> plans) async {
+    await _prefs?.setString(
+      AppConstants.plansStorageKey,
+      jsonEncode(plans.map((e) => e.toJson()).toList()),
+    );
+  }
+
   List<FestivalEvent> loadEvents() {
     final raw = _prefs?.getString(AppConstants.eventsStorageKey);
     if (raw == null || raw.isEmpty) return FestivalSeedData.events();

@@ -1,4 +1,5 @@
 export 'announcements_screen.dart';
+export 'festival_plans_screen.dart';
 export 'home_overview_screen.dart';
 export 'login_screen.dart';
 export 'readiness_dashboard_screen.dart';

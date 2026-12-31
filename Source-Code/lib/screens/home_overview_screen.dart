@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
+import 'festival_plans_screen.dart';
 import 'readiness_dashboard_screen.dart';
 
 class HomeOverviewScreen extends StatelessWidget {
@@ -177,26 +178,59 @@ class HomeOverviewScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        FilledButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => ReadinessDashboardScreen(
-                                  controller: controller,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ReadinessDashboardScreen(
+                                      controller: controller,
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: colors.primary,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
                                 ),
                               ),
-                            );
-                          },
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: colors.primary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
+                              icon: const Icon(
+                                Icons.insights_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Readiness dashboard'),
                             ),
-                          ),
-                          icon: const Icon(Icons.insights_outlined, size: 18),
-                          label: const Text('Readiness dashboard'),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => FestivalPlansScreen(
+                                      controller: controller,
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white70),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.layers_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Festival plans'),
+                            ),
+                          ],
                         ),
                       ],
                     ),

@@ -5,6 +5,7 @@ import '../services/festival_storage_service.dart';
 
 class FestivalController extends ChangeNotifier {
   FestivalController(this._storage) {
+    _plans = _storage.loadPlans();
     _events = _storage.loadEvents();
     _tasks = _storage.loadTasks();
     _volunteers = _storage.loadVolunteers();
@@ -15,6 +16,7 @@ class FestivalController extends ChangeNotifier {
 
   final FestivalStorageService _storage;
 
+  late List<FestivalPlan> _plans;
   late List<FestivalEvent> _events;
   late List<FestivalTask> _tasks;
   late List<VolunteerMember> _volunteers;
@@ -22,11 +24,20 @@ class FestivalController extends ChangeNotifier {
   late ThemeMode _themeMode;
   String? _userEmail;
 
-  String get festivalName => 'Maple Lights Festival';
-  String get festivalDates => 'Jan 16 – 17 • Maple Street Square';
+  FestivalPlan get activePlan => _plans.firstWhere(
+        (p) => p.isActive,
+        orElse: () => _plans.first,
+      );
+
+  String get festivalName =>
+      _plans.isEmpty ? 'Coordina Festival' : activePlan.name;
+  String get festivalDates => _plans.isEmpty
+      ? 'Plan dates TBD'
+      : '${activePlan.dateRange} • ${activePlan.venue}';
   String? get userEmail => _userEmail;
   bool get isSignedIn => _userEmail != null && _userEmail!.isNotEmpty;
 
+  List<FestivalPlan> get plans => List.unmodifiable(_plans);
   List<FestivalEvent> get events => List.unmodifiable(_events);
   List<FestivalTask> get tasks => List.unmodifiable(_tasks);
   List<VolunteerMember> get volunteers => List.unmodifiable(_volunteers);
@@ -97,6 +108,53 @@ class FestivalController extends ChangeNotifier {
         _themeMode = ThemeMode.system;
     }
     _storage.saveThemeMode(_themeMode.name);
+    notifyListeners();
+  }
+
+  void addPlan({
+    required String name,
+    required String dateRange,
+    required String venue,
+    String budgetEstimate = '',
+    int expectedGuests = 100,
+    String description = '',
+    bool setActive = false,
+  }) {
+    final newPlan = FestivalPlan(
+      id: _nextId('pln'),
+      name: name.trim(),
+      dateRange: dateRange.trim(),
+      venue: venue.trim(),
+      budgetEstimate: budgetEstimate.trim(),
+      expectedGuests: expectedGuests,
+      description: description.trim(),
+      isActive: setActive || _plans.isEmpty,
+    );
+    _plans = [
+      newPlan,
+      ..._plans.map(
+        (p) => newPlan.isActive ? p.copyWith(isActive: false) : p,
+      ),
+    ];
+    _storage.savePlans(_plans);
+    notifyListeners();
+  }
+
+  void setActivePlan(String planId) {
+    _plans = _plans
+        .map((p) => p.copyWith(isActive: p.id == planId))
+        .toList();
+    _storage.savePlans(_plans);
+    notifyListeners();
+  }
+
+  void deletePlan(String planId) {
+    final remaining = _plans.where((p) => p.id != planId).toList();
+    if (remaining.isNotEmpty && !remaining.any((p) => p.isActive)) {
+      remaining[0] = remaining[0].copyWith(isActive: true);
+    }
+    _plans = remaining;
+    _storage.savePlans(_plans);
     notifyListeners();
   }
 
