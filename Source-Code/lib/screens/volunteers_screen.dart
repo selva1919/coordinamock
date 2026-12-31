@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
+import '../widgets/widgets.dart';
 
 class VolunteersScreen extends StatefulWidget {
   const VolunteersScreen({super.key, required this.controller});
@@ -135,7 +136,11 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
           ),
           Expanded(
             child: filtered.isEmpty
-                ? const Center(child: Text('No volunteers found.'))
+                ? const EmptyState(
+                    icon: Icons.person_search_outlined,
+                    title: 'No volunteers found',
+                    subtitle: 'Try another search term or add a helper.',
+                  )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                     itemCount: filtered.length,

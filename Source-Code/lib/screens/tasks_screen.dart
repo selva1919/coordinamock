@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
+import '../widgets/widgets.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key, required this.controller});
@@ -199,7 +200,11 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
           Expanded(
             child: tasks.isEmpty
-                ? const Center(child: Text('No tasks match this filter.'))
+                ? const EmptyState(
+                    icon: Icons.task_alt_outlined,
+                    title: 'No tasks match this filter',
+                    subtitle: 'Switch filters or add a new task below.',
+                  )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                     itemCount: tasks.length,

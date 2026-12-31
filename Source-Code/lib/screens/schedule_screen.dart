@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
+import '../widgets/widgets.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key, required this.controller});
@@ -178,7 +179,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           ),
           Expanded(
             child: filtered.isEmpty
-                ? const Center(child: Text('No events in this category yet.'))
+                ? const EmptyState(
+                    icon: Icons.event_busy_outlined,
+                    title: 'No events here yet',
+                    subtitle: 'Tap Add event to schedule something fun.',
+                  )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                     itemCount: filtered.length,

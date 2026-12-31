@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
+import '../widgets/widgets.dart';
 
 class AnnouncementsScreen extends StatelessWidget {
   const AnnouncementsScreen({super.key, required this.controller});
@@ -103,7 +104,11 @@ class AnnouncementsScreen extends StatelessWidget {
         label: const Text('Post update'),
       ),
       body: items.isEmpty
-          ? const Center(child: Text('No announcements yet.'))
+          ? const EmptyState(
+              icon: Icons.campaign_outlined,
+              title: 'No updates posted yet',
+              subtitle: 'Share road closures, shifts, or reminders.',
+            )
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
               itemCount: items.length,
