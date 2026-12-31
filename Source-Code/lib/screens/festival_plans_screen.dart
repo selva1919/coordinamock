@@ -4,6 +4,7 @@ import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
 import 'add_festival_form_screen.dart';
+import 'festival_comparison_screen.dart';
 
 class FestivalPlansScreen extends StatefulWidget {
   const FestivalPlansScreen({super.key, required this.controller});
@@ -39,6 +40,19 @@ class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
       appBar: AppBar(
         title: const Text('Festival plans'),
         actions: [
+          IconButton(
+            tooltip: 'Compare plans',
+            icon: const Icon(Icons.compare_arrows),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FestivalComparisonScreen(
+                    controller: widget.controller,
+                  ),
+                ),
+              );
+            },
+          ),
           PopupMenuButton<String>(
             tooltip: 'Sort plans',
             icon: const Icon(Icons.sort),

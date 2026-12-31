@@ -1,5 +1,6 @@
 export 'add_festival_form_screen.dart';
 export 'announcements_screen.dart';
+export 'festival_comparison_screen.dart';
 export 'festival_plans_screen.dart';
 export 'global_search_screen.dart';
 export 'home_overview_screen.dart';

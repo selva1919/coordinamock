@@ -226,4 +226,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Approved pedestrian-only hours'), findsOneWidget);
   });
+
+  testWidgets('Comparison screen compares two festival plans', (tester) async {
+    await tester.pumpWidget(const CoordinaApp());
+    await tester.tap(find.text('Festival plans'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Compare plans'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Compare festivals'), findsOneWidget);
+    expect(find.text('Budget'), findsOneWidget);
+    expect(find.text('People (expected guests)'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Readiness score'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Estimated needs cost'), findsOneWidget);
+    expect(find.text('Readiness score'), findsOneWidget);
+  });
 }
