@@ -28,13 +28,15 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
     }
   }
 
-  void _openAddNeedSheet() {
-    final nameCtrl = TextEditingController();
-    final categoryCtrl = TextEditingController(text: 'Supplies');
-    final qtyCtrl = TextEditingController(text: '1');
-    final costCtrl = TextEditingController(text: '0');
-    final notesCtrl = TextEditingController();
-    var status = NeedStatus.needed;
+  void _openNeedSheet({FestivalNeed? existing}) {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final categoryCtrl =
+        TextEditingController(text: existing?.category ?? 'Supplies');
+    final qtyCtrl = TextEditingController(text: '${existing?.quantity ?? 1}');
+    final costCtrl = TextEditingController(text: '${existing?.unitCost ?? 0}');
+    final notesCtrl = TextEditingController(text: existing?.notes ?? '');
+    var status = existing?.status ?? NeedStatus.needed;
+    final isEditing = existing != null;
 
     showModalBottomSheet<void>(
       context: context,
@@ -56,7 +58,9 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Add festival requirement',
+                      isEditing
+                          ? 'Edit festival requirement'
+                          : 'Add festival requirement',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 14),
@@ -127,19 +131,36 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
                         final qty = int.tryParse(qtyCtrl.text.trim()) ?? 1;
                         final cost =
                             double.tryParse(costCtrl.text.trim()) ?? 0.0;
-                        widget.controller.addNeed(
-                          name: nameCtrl.text,
-                          category: categoryCtrl.text.isEmpty
-                              ? 'Supplies'
-                              : categoryCtrl.text,
-                          quantity: qty < 1 ? 1 : qty,
-                          unitCost: cost < 0 ? 0 : cost,
-                          status: status,
-                          notes: notesCtrl.text,
-                        );
+                        if (isEditing) {
+                          widget.controller.updateNeed(
+                            existing.copyWith(
+                              name: nameCtrl.text.trim(),
+                              category: categoryCtrl.text.trim().isEmpty
+                                  ? 'Supplies'
+                                  : categoryCtrl.text.trim(),
+                              quantity: qty < 1 ? 1 : qty,
+                              unitCost: cost < 0 ? 0 : cost,
+                              status: status,
+                              notes: notesCtrl.text.trim(),
+                            ),
+                          );
+                        } else {
+                          widget.controller.addNeed(
+                            name: nameCtrl.text,
+                            category: categoryCtrl.text.isEmpty
+                                ? 'Supplies'
+                                : categoryCtrl.text,
+                            quantity: qty < 1 ? 1 : qty,
+                            unitCost: cost < 0 ? 0 : cost,
+                            status: status,
+                            notes: notesCtrl.text,
+                          );
+                        }
                         Navigator.pop(sheetContext);
                       },
-                      child: const Text('Save requirement'),
+                      child: Text(
+                        isEditing ? 'Update requirement' : 'Save requirement',
+                      ),
                     ),
                   ],
                 ),
@@ -160,7 +181,7 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
       appBar: AppBar(title: const Text('Festival needs')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-needs',
-        onPressed: _openAddNeedSheet,
+        onPressed: _openNeedSheet,
         icon: const Icon(Icons.add_shopping_cart),
         label: const Text('Add need'),
       ),
@@ -292,10 +313,27 @@ class _NeedsManagementScreenState extends State<NeedsManagementScreen> {
                                         ),
                                       ),
                                       IconButton(
+                                        tooltip: 'Edit requirement',
+                                        icon: const Icon(Icons.edit_outlined),
+                                        onPressed: () =>
+                                            _openNeedSheet(existing: need),
+                                      ),
+                                      IconButton(
                                         tooltip: 'Delete requirement',
                                         icon: const Icon(Icons.delete_outline),
-                                        onPressed: () => widget.controller
-                                            .deleteNeed(need.id),
+                                        onPressed: () async {
+                                          final ok =
+                                              await showDeleteConfirmDialog(
+                                            context,
+                                            title: 'Delete requirement?',
+                                            message:
+                                                'Remove "${need.name}" from festival needs?',
+                                          );
+                                          if (ok) {
+                                            widget.controller
+                                                .deleteNeed(need.id);
+                                          }
+                                        },
                                       ),
                                     ],
                                   ),

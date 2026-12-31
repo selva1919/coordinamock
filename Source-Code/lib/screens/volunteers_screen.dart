@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
 
@@ -15,12 +16,14 @@ class VolunteersScreen extends StatefulWidget {
 class _VolunteersScreenState extends State<VolunteersScreen> {
   String _query = '';
 
-  void _openAddVolunteerSheet() {
-    final nameCtrl = TextEditingController();
-    final roleCtrl = TextEditingController();
-    final shiftCtrl = TextEditingController(text: 'Sat 4–8 PM');
-    final zoneCtrl = TextEditingController(text: 'Main Gate');
-    final phoneCtrl = TextEditingController();
+  void _openVolunteerSheet({VolunteerMember? existing}) {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final roleCtrl = TextEditingController(text: existing?.role ?? '');
+    final shiftCtrl =
+        TextEditingController(text: existing?.shift ?? 'Sat 4–8 PM');
+    final zoneCtrl = TextEditingController(text: existing?.zone ?? 'Main Gate');
+    final phoneCtrl = TextEditingController(text: existing?.phone ?? '');
+    final isEditing = existing != null;
 
     showModalBottomSheet<void>(
       context: context,
@@ -40,7 +43,7 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Add volunteer',
+                  isEditing ? 'Edit volunteer' : 'Add volunteer',
                   style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -84,17 +87,36 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
                 FilledButton(
                   onPressed: () {
                     if (nameCtrl.text.trim().isEmpty) return;
-                    widget.controller.addVolunteer(
-                      name: nameCtrl.text,
-                      role: roleCtrl.text.isEmpty ? 'Helper' : roleCtrl.text,
-                      shift: shiftCtrl.text.isEmpty ? 'TBD' : shiftCtrl.text,
-                      zone:
-                          zoneCtrl.text.isEmpty ? 'Main Park' : zoneCtrl.text,
-                      phone: phoneCtrl.text,
-                    );
+                    if (isEditing) {
+                      widget.controller.updateVolunteer(
+                        existing.copyWith(
+                          name: nameCtrl.text.trim(),
+                          role: roleCtrl.text.trim().isEmpty
+                              ? 'Helper'
+                              : roleCtrl.text.trim(),
+                          shift: shiftCtrl.text.trim().isEmpty
+                              ? 'TBD'
+                              : shiftCtrl.text.trim(),
+                          zone: zoneCtrl.text.trim().isEmpty
+                              ? 'Main Park'
+                              : zoneCtrl.text.trim(),
+                          phone: phoneCtrl.text.trim(),
+                        ),
+                      );
+                    } else {
+                      widget.controller.addVolunteer(
+                        name: nameCtrl.text,
+                        role: roleCtrl.text.isEmpty ? 'Helper' : roleCtrl.text,
+                        shift: shiftCtrl.text.isEmpty ? 'TBD' : shiftCtrl.text,
+                        zone: zoneCtrl.text.isEmpty
+                            ? 'Main Park'
+                            : zoneCtrl.text,
+                        phone: phoneCtrl.text,
+                      );
+                    }
                     Navigator.pop(sheetContext);
                   },
-                  child: const Text('Save volunteer'),
+                  child: Text(isEditing ? 'Update volunteer' : 'Save volunteer'),
                 ),
               ],
             ),
@@ -119,7 +141,7 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
       appBar: AppBar(title: const Text('Volunteer team')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-volunteers',
-        onPressed: _openAddVolunteerSheet,
+        onPressed: _openVolunteerSheet,
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Add volunteer'),
       ),
@@ -174,18 +196,38 @@ class _VolunteersScreenState extends State<VolunteersScreen> {
                             '${member.role} • ${member.zone}\n${member.shift}${member.phone.isNotEmpty ? ' • ${member.phone}' : ''}',
                           ),
                           isThreeLine: true,
-                          trailing: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Switch(
                                 value: member.isCheckedIn,
                                 onChanged: (_) => widget.controller
                                     .toggleVolunteerCheckIn(member.id),
                               ),
+                              IconButton(
+                                tooltip: 'Edit volunteer',
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: () =>
+                                    _openVolunteerSheet(existing: member),
+                              ),
+                              IconButton(
+                                tooltip: 'Delete volunteer',
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: () async {
+                                  final ok = await showDeleteConfirmDialog(
+                                    context,
+                                    title: 'Remove volunteer?',
+                                    message:
+                                        'Remove ${member.name} from the team?',
+                                  );
+                                  if (ok) {
+                                    widget.controller
+                                        .deleteVolunteer(member.id);
+                                  }
+                                },
+                              ),
                             ],
                           ),
-                          onLongPress: () =>
-                              widget.controller.deleteVolunteer(member.id),
                         ),
                       );
                     },

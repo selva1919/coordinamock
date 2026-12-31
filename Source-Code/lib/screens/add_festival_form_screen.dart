@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
 
 class AddFestivalFormScreen extends StatefulWidget {
-  const AddFestivalFormScreen({super.key, required this.controller});
+  const AddFestivalFormScreen({
+    super.key,
+    required this.controller,
+    this.existingPlan,
+  });
 
   final FestivalController controller;
+  final FestivalPlan? existingPlan;
 
   @override
   State<AddFestivalFormScreen> createState() => _AddFestivalFormScreenState();
@@ -20,6 +26,23 @@ class _AddFestivalFormScreenState extends State<AddFestivalFormScreen> {
   final _guestsCtrl = TextEditingController(text: '150');
   final _descriptionCtrl = TextEditingController();
   bool _setAsActive = false;
+
+  bool get _isEditing => widget.existingPlan != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingPlan;
+    if (existing != null) {
+      _nameCtrl.text = existing.name;
+      _dateCtrl.text = existing.dateRange;
+      _locationCtrl.text = existing.venue;
+      _budgetCtrl.text = existing.budgetEstimate.replaceAll('\$', '');
+      _guestsCtrl.text = '${existing.expectedGuests}';
+      _descriptionCtrl.text = existing.description;
+      _setAsActive = existing.isActive;
+    }
+  }
 
   @override
   void dispose() {
@@ -67,22 +90,42 @@ class _AddFestivalFormScreenState extends State<AddFestivalFormScreen> {
         budgetRaw.isEmpty ? '' : (budgetRaw.startsWith('\$') ? budgetRaw : '\$$budgetRaw');
     final guests = int.tryParse(_guestsCtrl.text.trim()) ?? 150;
 
-    widget.controller.addPlan(
-      name: _nameCtrl.text,
-      dateRange: _dateCtrl.text,
-      venue: _locationCtrl.text,
-      budgetEstimate: formattedBudget,
-      expectedGuests: guests,
-      description: _descriptionCtrl.text,
-      setActive: _setAsActive,
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text('Added "${_nameCtrl.text.trim()}"'),
-      ),
-    );
+    final existing = widget.existingPlan;
+    if (existing != null) {
+      widget.controller.updatePlan(
+        existing.copyWith(
+          name: _nameCtrl.text.trim(),
+          dateRange: _dateCtrl.text.trim(),
+          venue: _locationCtrl.text.trim(),
+          budgetEstimate: formattedBudget,
+          expectedGuests: guests,
+          description: _descriptionCtrl.text.trim(),
+          isActive: _setAsActive,
+        ),
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('Updated "${_nameCtrl.text.trim()}"'),
+        ),
+      );
+    } else {
+      widget.controller.addPlan(
+        name: _nameCtrl.text,
+        dateRange: _dateCtrl.text,
+        venue: _locationCtrl.text,
+        budgetEstimate: formattedBudget,
+        expectedGuests: guests,
+        description: _descriptionCtrl.text,
+        setActive: _setAsActive,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('Added "${_nameCtrl.text.trim()}"'),
+        ),
+      );
+    }
     Navigator.of(context).pop(true);
   }
 
@@ -92,7 +135,9 @@ class _AddFestivalFormScreenState extends State<AddFestivalFormScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add festival details')),
+      appBar: AppBar(
+        title: Text(_isEditing ? 'Edit festival plan' : 'Add festival details'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -229,7 +274,9 @@ class _AddFestivalFormScreenState extends State<AddFestivalFormScreen> {
             FilledButton.icon(
               onPressed: _save,
               icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Save festival plan'),
+              label: Text(
+                _isEditing ? 'Update festival plan' : 'Save festival plan',
+              ),
             ),
           ],
         ),

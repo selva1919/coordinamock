@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/festival_models.dart';
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
 import 'add_festival_form_screen.dart';
@@ -16,10 +17,13 @@ class FestivalPlansScreen extends StatefulWidget {
 class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
   String _query = '';
 
-  Future<void> _openAddPlanForm() async {
+  Future<void> _openAddPlanForm({FestivalPlan? existingPlan}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<bool>(
-        builder: (_) => AddFestivalFormScreen(controller: widget.controller),
+        builder: (_) => AddFestivalFormScreen(
+          controller: widget.controller,
+          existingPlan: existingPlan,
+        ),
       ),
     );
   }
@@ -113,10 +117,28 @@ class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
                                         ),
                                       const Spacer(),
                                       IconButton(
+                                        tooltip: 'Edit plan',
+                                        icon: const Icon(Icons.edit_outlined),
+                                        onPressed: () => _openAddPlanForm(
+                                          existingPlan: plan,
+                                        ),
+                                      ),
+                                      IconButton(
                                         tooltip: 'Delete plan',
                                         icon: const Icon(Icons.delete_outline),
-                                        onPressed: () => widget.controller
-                                            .deletePlan(plan.id),
+                                        onPressed: () async {
+                                          final ok =
+                                              await showDeleteConfirmDialog(
+                                            context,
+                                            title: 'Delete festival plan?',
+                                            message:
+                                                'Remove "${plan.name}" from your plans?',
+                                          );
+                                          if (ok) {
+                                            widget.controller
+                                                .deletePlan(plan.id);
+                                          }
+                                        },
                                       ),
                                     ],
                                   ),

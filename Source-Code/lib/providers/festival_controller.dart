@@ -150,6 +150,18 @@ class FestivalController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updatePlan(FestivalPlan updated) {
+    _plans = _plans.map((p) {
+      if (p.id == updated.id) return updated;
+      return updated.isActive ? p.copyWith(isActive: false) : p;
+    }).toList();
+    if (_plans.isNotEmpty && !_plans.any((p) => p.isActive)) {
+      _plans[0] = _plans[0].copyWith(isActive: true);
+    }
+    _storage.savePlans(_plans);
+    notifyListeners();
+  }
+
   void setActivePlan(String planId) {
     _plans = _plans
         .map((p) => p.copyWith(isActive: p.id == planId))
@@ -192,6 +204,12 @@ class FestivalController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateNeed(FestivalNeed updated) {
+    _needs = _needs.map((n) => n.id == updated.id ? updated : n).toList();
+    _storage.saveNeeds(_needs);
+    notifyListeners();
+  }
+
   void cycleNeedStatus(String needId) {
     _needs = _needs
         .map((n) => n.id == needId ? n.copyWith(status: n.status.next) : n)
@@ -223,6 +241,14 @@ class FestivalController extends ChangeNotifier {
       ),
       ..._journalEntries,
     ];
+    _storage.saveJournalEntries(_journalEntries);
+    notifyListeners();
+  }
+
+  void updateJournalEntry(JournalEntry updated) {
+    _journalEntries = _journalEntries
+        .map((entry) => entry.id == updated.id ? updated : entry)
+        .toList();
     _storage.saveJournalEntries(_journalEntries);
     notifyListeners();
   }
@@ -329,6 +355,13 @@ class FestivalController extends ChangeNotifier {
       ),
       ..._volunteers,
     ];
+    _storage.saveVolunteers(_volunteers);
+    notifyListeners();
+  }
+
+  void updateVolunteer(VolunteerMember updated) {
+    _volunteers =
+        _volunteers.map((v) => v.id == updated.id ? updated : v).toList();
     _storage.saveVolunteers(_volunteers);
     notifyListeners();
   }

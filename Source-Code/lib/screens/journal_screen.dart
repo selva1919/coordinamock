@@ -40,13 +40,14 @@ class _JournalScreenState extends State<JournalScreen> {
     }
   }
 
-  void _openAddEntrySheet() {
-    final titleCtrl = TextEditingController();
-    final contentCtrl = TextEditingController();
+  void _openEntrySheet({JournalEntry? existing}) {
+    final titleCtrl = TextEditingController(text: existing?.title ?? '');
+    final contentCtrl = TextEditingController(text: existing?.content ?? '');
     final authorCtrl = TextEditingController(
-      text: widget.controller.userEmail ?? 'Committee',
+      text: existing?.author ?? widget.controller.userEmail ?? 'Committee',
     );
-    var type = JournalEntryType.decision;
+    var type = existing?.type ?? JournalEntryType.decision;
+    final isEditing = existing != null;
 
     showModalBottomSheet<void>(
       context: context,
@@ -68,7 +69,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'New journal entry',
+                      isEditing ? 'Edit journal entry' : 'New journal entry',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 14),
@@ -116,17 +117,30 @@ class _JournalScreenState extends State<JournalScreen> {
                             contentCtrl.text.trim().isEmpty) {
                           return;
                         }
-                        widget.controller.addJournalEntry(
-                          title: titleCtrl.text,
-                          content: contentCtrl.text,
-                          author: authorCtrl.text.isEmpty
-                              ? 'Committee'
-                              : authorCtrl.text,
-                          type: type,
-                        );
+                        if (isEditing) {
+                          widget.controller.updateJournalEntry(
+                            existing.copyWith(
+                              title: titleCtrl.text.trim(),
+                              content: contentCtrl.text.trim(),
+                              author: authorCtrl.text.trim().isEmpty
+                                  ? 'Committee'
+                                  : authorCtrl.text.trim(),
+                              type: type,
+                            ),
+                          );
+                        } else {
+                          widget.controller.addJournalEntry(
+                            title: titleCtrl.text,
+                            content: contentCtrl.text,
+                            author: authorCtrl.text.isEmpty
+                                ? 'Committee'
+                                : authorCtrl.text,
+                            type: type,
+                          );
+                        }
                         Navigator.pop(sheetContext);
                       },
-                      child: const Text('Save entry'),
+                      child: Text(isEditing ? 'Update entry' : 'Save entry'),
                     ),
                   ],
                 ),
@@ -147,7 +161,7 @@ class _JournalScreenState extends State<JournalScreen> {
       appBar: AppBar(title: const Text('Festival journal')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-journal',
-        onPressed: _openAddEntrySheet,
+        onPressed: _openEntrySheet,
         icon: const Icon(Icons.edit_note),
         label: const Text('New entry'),
       ),
@@ -257,10 +271,27 @@ class _JournalScreenState extends State<JournalScreen> {
                                       ),
                                       const Spacer(),
                                       IconButton(
+                                        tooltip: 'Edit entry',
+                                        icon: const Icon(Icons.edit_outlined),
+                                        onPressed: () =>
+                                            _openEntrySheet(existing: entry),
+                                      ),
+                                      IconButton(
                                         tooltip: 'Delete entry',
                                         icon: const Icon(Icons.delete_outline),
-                                        onPressed: () => widget.controller
-                                            .deleteJournalEntry(entry.id),
+                                        onPressed: () async {
+                                          final ok =
+                                              await showDeleteConfirmDialog(
+                                            context,
+                                            title: 'Delete journal entry?',
+                                            message:
+                                                'Remove "${entry.title}" from the journal?',
+                                          );
+                                          if (ok) {
+                                            widget.controller
+                                                .deleteJournalEntry(entry.id);
+                                          }
+                                        },
                                       ),
                                     ],
                                   ),
