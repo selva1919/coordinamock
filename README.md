@@ -1,99 +1,49 @@
-# <App Name>
+# Coordina — Neighbourhood Festival Coordinator
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
-
----
-
-## Description
-
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+> **Platform:** Android & Web (Flutter)  
+> **App Name:** `Coordina`  
+> **Status:** Complete Prototype (Offline-first)
 
 ---
 
-## Outcome
+## Project Overview
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
+**Coordina** is a modern, offline-first Flutter mobile application designed for neighbourhood committees, volunteer leads, and local organisers to plan and coordinate community festivals from a single workspace.
 
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+Everything works locally on the device using `SharedPreferences`, so schedules, festival plans, budgets, requirements, volunteer rosters, decisions, and announcements remain available even without an internet connection.
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Responsive Splash Screen & Custom Logo:** Vector `CustomPainter` emblem (`CoordinaLogo`) with smooth scale/fade entrance and tap-to-skip transition.
+- **Gmail Login Screen:** Material 3 sign-in and create-account toggle validating `@gmail.com` addresses and minimum 6-character passwords, persisting the active coordinator session locally.
+- **Home Overview & Google Maps Venue Card:** Active festival hero banner with readiness progress bar, KPI summary grid, quick actions, interactive venue map with 5 festival pins and copyable Google Maps navigation links, pinned notice, upcoming events, and open task quick-toggle.
+- **Readiness Dashboard:** Circular readiness gauge weighted across tasks (60%), volunteer check-ins (25%), and active plans (15%), plus category breakdown bars.
+- **Multiple Festival Plans:** Create, view, search, filter (`All` / `Active` / `Upcoming`), sort (`Default` / `Name` / `Guests`), set active, edit, and delete multiple festival plans with date picker and budget support.
+- **Schedule Management:** Add events with category filter chips, sort by title or RSVPs, increment RSVPs, delete with confirmation and Undo.
+- **Coordination Tasks:** Track readiness progress, filter (`All` / `Open` / `Done`), sort (`Default` / `Priority` / `Title`), toggle completion, and delete with confirmation and Undo.
+- **Volunteer / Team Management:** Search by name/role/zone, filter by check-in status, sort by name or zone, toggle check-in, edit, and delete with confirmation and Undo.
+- **Needs Management:** Record festival requirements with quantity, unit cost, computed total cost, status cycling (`Needed → Ordered → Ready`), filtering, sorting, edit, and delete with confirmation and Undo.
+- **Festival Journal:** Log decisions, notes, and progress updates with search, type filters, sorting, edit, and delete with confirmation and Undo.
+- **Announcements / Updates:** Publish neighbourhood updates, pin important notices to the top, filter (`All` / `Pinned` / `Standard`), sort, and delete with confirmation and Undo.
+- **Global Search:** Search across festival plans, people, needs, and journal entries from a single screen with scope chips and direct navigation.
+- **Festival Comparison:** Compare any two festival plans side by side across budget, expected guests, estimated needs cost, and readiness score, with a Key Differences summary card, delta badges, and leader indicators.
+- **Undo Delete & Validation:** Confirmation dialogs before deleting records, floating Undo snackbars on delete, and consistent Material 3 error/success feedback across all forms.
+- **Light & Dark Mode:** Material 3 theming (`system` / `light` / `dark` toggle) with consistent rounded cards, sheets, dialogs, and typography.
 
 ---
 
-## Screenshots
+## Technologies Used
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+| Category | Technology / Package |
+|---|---|
+| **Framework & Language** | Flutter `3.50.3`, Dart `3.14.3` |
+| **UI & Design** | Material 3 (`material_ui: ^1.14.0`), custom `ColorScheme`, light & dark themes |
+| **State Management** | `ChangeNotifier` (`FestivalController`) + `ListenableBuilder` |
+| **Local Storage** | `shared_preferences: ^2.5.3` (offline JSON persistence with safe fallback) |
+| **Testing & Quality** | `flutter_test`, `flutter_lints: ^6.0.0`, `flutter analyze` |
+| **Version Control** | Git & GitHub |
 
 ---
 
@@ -101,45 +51,72 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+├── Source-Code/
+│   ├── lib/
+│   │   ├── core/          # App constants, storage keys, categories, zones
+│   │   ├── models/        # Data models (plan, event, task, need, volunteer, journal, announcement)
+│   │   ├── providers/     # FestivalController state management
+│   │   ├── routes/        # Typed AppTab navigation enum
+│   │   ├── screens/       # 13 Coordina feature screens
+│   │   ├── services/      # FestivalStorageService & FestivalSeedData
+│   │   ├── theme/         # Material 3 light & dark AppTheme
+│   │   ├── utils/         # AppFeedback validation & snackbar helpers
+│   │   ├── widgets/       # Reusable logo, map card, stat card, dialogs, snackbars
+│   │   ├── app.dart       # App root & 5-tab NavigationBar shell
+│   │   └── main.dart      # Entry point initializing SharedPreferences
+│   └── test/              # Unit, persistence, and widget test suites (18 tests)
+├── apk/                   # Release APK output folder
+├── assets/screenshots/    # App screenshots
+├── setup/                 # Template setup scripts & workflow docs
+└── README.md              # Project documentation
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Installation Steps
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
+- Flutter SDK (`3.50.x` or later stable)
+- Android Studio / Android SDK & JDK 17 (for building/running on Android)
 - Git
 
-### Run Locally
+### Setup
 ```bash
 # 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/selva1919/coordinamock.git
+cd coordinamock
 
-# 2. Install Flutter dependencies
+# 2. Navigate to the Flutter project
 cd Source-Code
+
+# 3. Install dependencies
 flutter pub get
 
-# 3. Run the app
+# 4. Run static analysis & tests
+flutter analyze
+flutter test
+
+# 5. Run the app on an Android device/emulator
 flutter run
 ```
 
-### Build Release APK
+To build a release Android APK:
 ```bash
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
+The compiled APK is generated at `Source-Code/build/app/outputs/flutter-apk/app-release.apk`.
+
+---
+
+## Usage Instructions
+
+1. **Launch & Sign In:** Wait for the Coordina splash screen (or tap to skip), then sign in using any valid `@gmail.com` address and a password of at least 6 characters.
+2. **Explore Home:** Review the active festival readiness banner, KPI cards, quick actions, and interactive Google Maps venue card (tap a pin and press **Navigate** to copy its Google Maps link).
+3. **Manage Plans & Details:** Open **Festival plans** from the Home hero banner to add/edit plans, switch the active festival, or tap the compare icon to evaluate two plans side by side.
+4. **Track Needs & Journal:** Open **Needs** to record supplies, quantities, unit/total costs, and fulfillment status, and **Journal** to log key decisions, notes, and progress updates.
+5. **Coordinate Daily Operations:** Use the bottom navigation tabs (**Schedule**, **Tasks**, **Team**, **Updates**) to filter, sort, add, edit, check in volunteers, RSVP to events, and delete safely with confirmation dialogs and **Undo**.
+6. **Search Everything:** Tap the **Search** icon on the Home screen to find matching plans, people, needs, or journal entries instantly.
 
 ---
 
@@ -147,21 +124,5 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 
 | Check | Command | Result |
 |---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+| Static Analysis | `flutter analyze --no-pub` | **No issues found** |
+| Unit & Widget Tests | `flutter test --no-pub` | **18 / 18 passed** |
