@@ -1,0 +1,272 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/festival_controller.dart';
+import '../widgets/section_header.dart';
+import '../widgets/stat_card.dart';
+
+class HomeOverviewScreen extends StatelessWidget {
+  const HomeOverviewScreen({
+    super.key,
+    required this.controller,
+    required this.onNavigateTab,
+  });
+
+  final FestivalController controller;
+  final ValueChanged<int> onNavigateTab;
+
+  IconData _themeIcon(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return Icons.light_mode_outlined;
+      case ThemeMode.dark:
+        return Icons.dark_mode_outlined;
+      case ThemeMode.system:
+        return Icons.brightness_auto_outlined;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final upcomingEvents = controller.events.take(2).toList();
+    final openTasks =
+        controller.tasks.where((t) => !t.isCompleted).take(3).toList();
+    final pinned =
+        controller.announcements.where((a) => a.isPinned).take(1).toList();
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Coordina',
+                        style: textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        'Neighbourhood festival hub',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton.filledTonal(
+                  tooltip: 'Switch theme (${controller.themeMode.name})',
+                  onPressed: controller.cycleThemeMode,
+                  icon: Icon(_themeIcon(controller.themeMode)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [colors.primary, colors.tertiary],
+                ),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'UPCOMING FESTIVAL',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    controller.festivalName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    controller.festivalDates,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: LinearProgressIndicator(
+                            value: controller.taskProgress,
+                            minHeight: 8,
+                            backgroundColor: Colors.white24,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        '${(controller.taskProgress * 100).round()}% ready',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.25,
+              children: [
+                StatCard(
+                  label: 'Events',
+                  value: '${controller.events.length}',
+                  icon: Icons.event_outlined,
+                  color: colors.primary,
+                  subtitle: '${controller.totalRsvps} RSVPs',
+                ),
+                StatCard(
+                  label: 'Tasks done',
+                  value:
+                      '${controller.completedTaskCount}/${controller.tasks.length}',
+                  icon: Icons.task_alt,
+                  color: colors.tertiary,
+                  subtitle: '${controller.pendingTaskCount} open',
+                ),
+                StatCard(
+                  label: 'Volunteers',
+                  value: '${controller.volunteers.length}',
+                  icon: Icons.groups_outlined,
+                  color: colors.secondary,
+                  subtitle: '${controller.checkedInVolunteerCount} checked in',
+                ),
+                StatCard(
+                  label: 'Updates',
+                  value: '${controller.announcements.length}',
+                  icon: Icons.campaign_outlined,
+                  color: colors.error,
+                  subtitle:
+                      '${controller.announcements.where((a) => a.isPinned).length} pinned',
+                ),
+              ],
+            ),
+            if (pinned.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              SectionHeader(
+                title: 'Pinned notice',
+                actionLabel: 'All updates',
+                onAction: () => onNavigateTab(4),
+              ),
+              const SizedBox(height: 6),
+              Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  leading: Icon(Icons.push_pin, color: colors.tertiary),
+                  title: Text(
+                    pinned.first.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    pinned.first.message,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () => onNavigateTab(4),
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            SectionHeader(
+              title: 'Next on schedule',
+              actionLabel: 'View all',
+              onAction: () => onNavigateTab(1),
+            ),
+            const SizedBox(height: 6),
+            ...upcomingEvents.map(
+              (event) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: colors.primaryContainer,
+                      foregroundColor: colors.onPrimaryContainer,
+                      child: const Icon(Icons.celebration_outlined),
+                    ),
+                    title: Text(
+                      event.title,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text('${event.dateLabel} • ${event.venue}'),
+                    trailing: Text(
+                      '${event.rsvpCount}',
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colors.primary,
+                      ),
+                    ),
+                    onTap: () => onNavigateTab(1),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            SectionHeader(
+              title: 'Open tasks',
+              actionLabel: 'Manage',
+              onAction: () => onNavigateTab(2),
+            ),
+            const SizedBox(height: 6),
+            if (openTasks.isEmpty)
+              const Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('All festival tasks are completed!'),
+                ),
+              )
+            else
+              ...openTasks.map(
+                (task) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    child: CheckboxListTile(
+                      value: task.isCompleted,
+                      onChanged: (_) => controller.toggleTask(task.id),
+                      title: Text(task.title),
+                      subtitle: Text('${task.assignee} • Due ${task.dueLabel}'),
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

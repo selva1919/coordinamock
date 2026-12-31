@@ -1,0 +1,226 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/festival_models.dart';
+import '../services/festival_storage_service.dart';
+
+class FestivalController extends ChangeNotifier {
+  FestivalController(this._storage) {
+    _events = _storage.loadEvents();
+    _tasks = _storage.loadTasks();
+    _volunteers = _storage.loadVolunteers();
+    _announcements = _storage.loadAnnouncements();
+    _themeMode = _parseThemeMode(_storage.loadThemeMode());
+  }
+
+  final FestivalStorageService _storage;
+
+  late List<FestivalEvent> _events;
+  late List<FestivalTask> _tasks;
+  late List<VolunteerMember> _volunteers;
+  late List<FestivalAnnouncement> _announcements;
+  late ThemeMode _themeMode;
+
+  String get festivalName => 'Maple Lights Festival';
+  String get festivalDates => 'Jan 16 – 17 • Maple Street Square';
+
+  List<FestivalEvent> get events => List.unmodifiable(_events);
+  List<FestivalTask> get tasks => List.unmodifiable(_tasks);
+  List<VolunteerMember> get volunteers => List.unmodifiable(_volunteers);
+  List<FestivalAnnouncement> get announcements {
+    final sorted = [..._announcements];
+    sorted.sort((a, b) {
+      if (a.isPinned == b.isPinned) return 0;
+      return a.isPinned ? -1 : 1;
+    });
+    return List.unmodifiable(sorted);
+  }
+
+  ThemeMode get themeMode => _themeMode;
+
+  int get completedTaskCount => _tasks.where((t) => t.isCompleted).length;
+  int get pendingTaskCount => _tasks.length - completedTaskCount;
+  double get taskProgress =>
+      _tasks.isEmpty ? 0 : completedTaskCount / _tasks.length;
+  int get checkedInVolunteerCount =>
+      _volunteers.where((v) => v.isCheckedIn).length;
+  int get totalRsvps =>
+      _events.fold(0, (sum, event) => sum + event.rsvpCount);
+
+  String _nextId(String prefix) =>
+      '$prefix-${DateTime.now().microsecondsSinceEpoch}';
+
+  static ThemeMode _parseThemeMode(String value) {
+    switch (value) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  void cycleThemeMode() {
+    switch (_themeMode) {
+      case ThemeMode.system:
+        _themeMode = ThemeMode.light;
+      case ThemeMode.light:
+        _themeMode = ThemeMode.dark;
+      case ThemeMode.dark:
+        _themeMode = ThemeMode.system;
+    }
+    _storage.saveThemeMode(_themeMode.name);
+    notifyListeners();
+  }
+
+  void addEvent({
+    required String title,
+    required String dateLabel,
+    required String timeSlot,
+    required String venue,
+    required String coordinator,
+    required String category,
+    String notes = '',
+  }) {
+    _events = [
+      FestivalEvent(
+        id: _nextId('evt'),
+        title: title.trim(),
+        dateLabel: dateLabel.trim(),
+        timeSlot: timeSlot.trim(),
+        venue: venue.trim(),
+        coordinator: coordinator.trim(),
+        category: category.trim(),
+        notes: notes.trim(),
+      ),
+      ..._events,
+    ];
+    _storage.saveEvents(_events);
+    notifyListeners();
+  }
+
+  void incrementRsvp(String eventId) {
+    _events = _events
+        .map((e) => e.id == eventId ? e.copyWith(rsvpCount: e.rsvpCount + 1) : e)
+        .toList();
+    _storage.saveEvents(_events);
+    notifyListeners();
+  }
+
+  void deleteEvent(String eventId) {
+    _events = _events.where((e) => e.id != eventId).toList();
+    _storage.saveEvents(_events);
+    notifyListeners();
+  }
+
+  void addTask({
+    required String title,
+    required String category,
+    required String assignee,
+    required String dueLabel,
+    required TaskPriority priority,
+  }) {
+    _tasks = [
+      FestivalTask(
+        id: _nextId('tsk'),
+        title: title.trim(),
+        category: category.trim(),
+        assignee: assignee.trim(),
+        dueLabel: dueLabel.trim(),
+        priority: priority,
+      ),
+      ..._tasks,
+    ];
+    _storage.saveTasks(_tasks);
+    notifyListeners();
+  }
+
+  void toggleTask(String taskId) {
+    _tasks = _tasks
+        .map((t) =>
+            t.id == taskId ? t.copyWith(isCompleted: !t.isCompleted) : t)
+        .toList();
+    _storage.saveTasks(_tasks);
+    notifyListeners();
+  }
+
+  void deleteTask(String taskId) {
+    _tasks = _tasks.where((t) => t.id != taskId).toList();
+    _storage.saveTasks(_tasks);
+    notifyListeners();
+  }
+
+  void addVolunteer({
+    required String name,
+    required String role,
+    required String shift,
+    required String zone,
+    String phone = '',
+  }) {
+    _volunteers = [
+      VolunteerMember(
+        id: _nextId('vol'),
+        name: name.trim(),
+        role: role.trim(),
+        shift: shift.trim(),
+        zone: zone.trim(),
+        phone: phone.trim(),
+      ),
+      ..._volunteers,
+    ];
+    _storage.saveVolunteers(_volunteers);
+    notifyListeners();
+  }
+
+  void toggleVolunteerCheckIn(String volunteerId) {
+    _volunteers = _volunteers
+        .map((v) =>
+            v.id == volunteerId ? v.copyWith(isCheckedIn: !v.isCheckedIn) : v)
+        .toList();
+    _storage.saveVolunteers(_volunteers);
+    notifyListeners();
+  }
+
+  void deleteVolunteer(String volunteerId) {
+    _volunteers = _volunteers.where((v) => v.id != volunteerId).toList();
+    _storage.saveVolunteers(_volunteers);
+    notifyListeners();
+  }
+
+  void addAnnouncement({
+    required String title,
+    required String message,
+    required String author,
+    bool isPinned = false,
+  }) {
+    _announcements = [
+      FestivalAnnouncement(
+        id: _nextId('ann'),
+        title: title.trim(),
+        message: message.trim(),
+        author: author.trim(),
+        timestampLabel: 'Just now',
+        isPinned: isPinned,
+      ),
+      ..._announcements,
+    ];
+    _storage.saveAnnouncements(_announcements);
+    notifyListeners();
+  }
+
+  void toggleAnnouncementPin(String announcementId) {
+    _announcements = _announcements
+        .map((a) =>
+            a.id == announcementId ? a.copyWith(isPinned: !a.isPinned) : a)
+        .toList();
+    _storage.saveAnnouncements(_announcements);
+    notifyListeners();
+  }
+
+  void deleteAnnouncement(String announcementId) {
+    _announcements =
+        _announcements.where((a) => a.id != announcementId).toList();
+    _storage.saveAnnouncements(_announcements);
+    notifyListeners();
+  }
+}
