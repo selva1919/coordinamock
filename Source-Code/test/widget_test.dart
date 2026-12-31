@@ -104,13 +104,31 @@ void main() {
     await tester.tap(find.text('Add plan'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Add festival details'), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextField, 'Festival name'),
+      find.widgetWithText(TextFormField, 'Festival name'),
       'Winter Lantern Gala',
     );
     await tester.enterText(
-      find.widgetWithText(TextField, 'Venue'),
+      find.widgetWithText(TextFormField, 'Date'),
+      'Dec 20, 2026',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
       'North Park Lawn',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Budget'),
+      '2200',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description'),
+      'Evening lantern walk with acoustic performances.',
+    );
+    await tester.scrollUntilVisible(
+      find.text('Save festival plan'),
+      200,
+      scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(find.text('Save festival plan'));
     await tester.pumpAndSettle();

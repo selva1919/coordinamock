@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/festival_controller.dart';
 import '../widgets/widgets.dart';
+import 'add_festival_form_screen.dart';
 
 class FestivalPlansScreen extends StatefulWidget {
   const FestivalPlansScreen({super.key, required this.controller});
@@ -15,127 +16,11 @@ class FestivalPlansScreen extends StatefulWidget {
 class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
   String _query = '';
 
-  void _openAddPlanSheet() {
-    final nameCtrl = TextEditingController();
-    final dateCtrl = TextEditingController(text: 'Aug 15 – 16');
-    final venueCtrl = TextEditingController();
-    final budgetCtrl = TextEditingController();
-    final guestsCtrl = TextEditingController(text: '150');
-    final descCtrl = TextEditingController();
-    var makeActive = false;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                4,
-                20,
-                MediaQuery.viewInsetsOf(context).bottom + 24,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Create festival plan',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: nameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Festival name',
-                        hintText: 'e.g. Harvest Street Fair',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: dateCtrl,
-                            decoration:
-                                const InputDecoration(labelText: 'Dates'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextField(
-                            controller: guestsCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Expected guests',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: venueCtrl,
-                      decoration: const InputDecoration(labelText: 'Venue'),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: budgetCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Budget estimate (optional)',
-                        hintText: 'e.g. \$1,800',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: descCtrl,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Description (optional)',
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Set as active festival'),
-                      value: makeActive,
-                      onChanged: (value) =>
-                          setSheetState(() => makeActive = value),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () {
-                        if (nameCtrl.text.trim().isEmpty ||
-                            venueCtrl.text.trim().isEmpty) {
-                          return;
-                        }
-                        final guests =
-                            int.tryParse(guestsCtrl.text.trim()) ?? 100;
-                        widget.controller.addPlan(
-                          name: nameCtrl.text,
-                          dateRange:
-                              dateCtrl.text.isEmpty ? 'TBD' : dateCtrl.text,
-                          venue: venueCtrl.text,
-                          budgetEstimate: budgetCtrl.text,
-                          expectedGuests: guests,
-                          description: descCtrl.text,
-                          setActive: makeActive,
-                        );
-                        Navigator.pop(sheetContext);
-                      },
-                      child: const Text('Save festival plan'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+  Future<void> _openAddPlanForm() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        builder: (_) => AddFestivalFormScreen(controller: widget.controller),
+      ),
     );
   }
 
@@ -148,7 +33,7 @@ class _FestivalPlansScreenState extends State<FestivalPlansScreen> {
       appBar: AppBar(title: const Text('Festival plans')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-plans',
-        onPressed: _openAddPlanSheet,
+        onPressed: _openAddPlanForm,
         icon: const Icon(Icons.add),
         label: const Text('Add plan'),
       ),
